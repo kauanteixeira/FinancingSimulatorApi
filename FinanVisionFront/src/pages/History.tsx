@@ -1,14 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { api } from "@/services/api";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { HistoryCard } from "@/components/HistoryCard";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { Button } from "@/components/ui/button";
 import { Calculator, LayoutGrid } from "lucide-react";
 
 export function History() {
-  const { toast } = useToast();
   const [history, setHistory] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -21,11 +20,7 @@ export function History() {
       const response = await api.get("/api/Simulacao/historico");
       setHistory(response.data || []);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao carregar histórico",
-        description: error.message,
-      });
+      toast.error("Erro ao carregar histórico", { description: error.message });
     } finally {
       setIsLoading(false);
     }

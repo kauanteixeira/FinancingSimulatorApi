@@ -1,14 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { api } from "@/services/api";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { SimulationResult } from "@/components/SimulationResult";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Home, FileText, AlertCircle } from "lucide-react";
 
 export function SimulationDetail({ id }: { id: string }) {
-  const { toast } = useToast();
   const [result, setResult] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -36,11 +35,7 @@ export function SimulationDetail({ id }: { id: string }) {
         error.message || "Erro ao carregar detalhes da simulação.";
       setError(message);
 
-      toast({
-        variant: "destructive",
-        title: "Erro ao carregar detalhes",
-        description: message,
-      });
+      toast.error("Erro ao carregar detalhes", { description: message });
     } finally {
       setIsLoading(false);
     }

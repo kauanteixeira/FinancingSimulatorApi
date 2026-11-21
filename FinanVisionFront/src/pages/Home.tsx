@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/services/api";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { SimulationForm, SimulationInput } from "@/components/SimulationForm";
 import { SimulationResult } from "@/components/SimulationResult";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,6 @@ import { Calculator, Save, AlertCircle } from "lucide-react";
 
 export function Home() {
   const { isAuthenticated } = useAuth();
-  const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -26,11 +25,7 @@ export function Home() {
       const response = await api.post("/api/Simulacao", data);
       setResult(response.data);
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro na simulação",
-        description: error.message,
-      });
+      toast.error("Erro na simulação", { description: error.message });
     } finally {
       setIsLoading(false);
     }
@@ -41,17 +36,10 @@ export function Home() {
     setIsSaving(true);
     try {
       await api.post("/api/Simulacao/salvar", lastInput);
-      toast({
-        title: "Simulação salva",
-        description: "Sua simulação foi salva com sucesso no histórico.",
-      });
+      toast.success("Simulação salva", { description: "Sua simulação foi salva com sucesso no histórico." });
       setLocation("/historico");
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao salvar",
-        description: error.message,
-      });
+      toast.error("Erro ao salvar", { description: error.message });
     } finally {
       setIsSaving(false);
     }

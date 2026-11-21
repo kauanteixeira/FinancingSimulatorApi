@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "@/context/AuthContext";
 import { api } from "@/services/api";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,6 @@ type LoginInput = z.infer<typeof loginSchema>;
 
 export function Login() {
   const { login } = useAuth();
-  const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -37,11 +36,7 @@ export function Login() {
       login(response.data.token);
       setLocation("/");
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao entrar",
-        description: error.message,
-      });
+      toast.error("Erro ao entrar", { description: error.message });
     } finally {
       setIsLoading(false);
     }

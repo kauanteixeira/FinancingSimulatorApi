@@ -4,7 +4,7 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { api } from "@/services/api";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,6 @@ const registerSchema = z.object({
 type RegisterInput = z.infer<typeof registerSchema>;
 
 export function Register() {
-  const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -33,17 +32,10 @@ export function Register() {
     setIsLoading(true);
     try {
       await api.post("/api/Usuarios", data);
-      toast({
-        title: "Conta criada com sucesso",
-        description: "Faça login para continuar.",
-      });
+      toast.success("Conta criada com sucesso", { description: "Faça login para continuar." });
       setLocation("/login");
     } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Erro ao criar conta",
-        description: error.message,
-      });
+      toast.error("Erro ao criar conta", { description: error.message });
     } finally {
       setIsLoading(false);
     }
