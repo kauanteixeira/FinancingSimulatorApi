@@ -4,8 +4,8 @@ Branch: `refactor/organizacao-seguranca` (tag base: `baseline-antes-refatoracao`
 
 ## Estado
 
-- Fase atual: 9
-- Concluídas: 0, 1, 2, 3, 4, 5, 6, 7, 8
+- Fase atual: 10
+- Concluídas: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 
 ## Fases
 
@@ -18,7 +18,7 @@ Branch: `refactor/organizacao-seguranca` (tag base: `baseline-antes-refatoracao`
 - [x] 6 Perfis e permissões
 - [x] 7 Segurança da API
 - [x] 8 Dependências
-- [ ] 9 Preparação para a etapa 2
+- [x] 9 Preparação para a etapa 2
 - [ ] 10 Verificação final
 - [ ] 11 README
 - [ ] 12 Commits finais
@@ -74,3 +74,7 @@ Ver `DECISOES.md`.
 ## Notas da Fase 8
 
 - Build com 0 avisos; zero pacotes vulneráveis. Detalhes em `DEPENDENCIAS.md`.
+
+## Notas da Fase 9
+
+- `ROADMAP.md` e `CONTRATO_API.md` criados. Nenhum endpoint, entidade ou tela novos além de `GET /api/Simulacao/todas` (Fase 6).
