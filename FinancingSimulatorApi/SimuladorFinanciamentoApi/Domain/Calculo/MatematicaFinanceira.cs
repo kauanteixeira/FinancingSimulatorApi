@@ -32,12 +32,14 @@ namespace SimuladorFinanciamentoApi.Domain.Calculo
         {
             var saldo = Arredondar(saldoExato);
             var juros = Arredondar(jurosExatos);
-            var amortizacao = saldo - Arredondar(proximoSaldoExato);
+            var saldoApos = Arredondar(proximoSaldoExato);
+            var amortizacao = saldo - saldoApos;
 
             return new Parcela
             {
                 Numero = numero,
                 SaldoDevedor = saldo,
+                SaldoAposPagamento = saldoApos,
                 Juros = juros,
                 Amortizacao = amortizacao,
                 Valor = amortizacao + juros

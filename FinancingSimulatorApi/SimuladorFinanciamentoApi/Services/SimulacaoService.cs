@@ -31,6 +31,9 @@ namespace SimuladorFinanciamentoApi.Services
                 TaxaJuros = request.TaxaJuros,
                 PrazoMeses = request.PrazoFinanciamento,
                 SistemaAmortizacao = tipo.ParaTexto(),
+                ParametrosJson = new ParametrosSimulacao(
+                    request.ValorImovel, request.ValorEntrada, request.TaxaJuros, request.PrazoFinanciamento, tipo.ParaTexto()).Serializar(),
+                VersaoCalculo = VersoesCalculo.Atual,
                 UsuarioId = usuarioId,
                 DataCriacao = DateTime.UtcNow
             });
@@ -83,17 +86,21 @@ namespace SimuladorFinanciamentoApi.Services
         public async Task<SimulacaoResponseDto> ObterDetalhesAsync(UsuarioAutenticado solicitante, int simulacaoId)
         {
             var simulacao = await _context.Simulacoes
-                                .AsNoTracking()
+                .AsNoTracking()
                 .FirstOrDefaultAsync(s => s.Id == simulacaoId && (solicitante.EhAdmin || s.UsuarioId == solicitante.Id))
                 ?? throw new RecursoNaoEncontradoException("Simulação não encontrada.");
 
+            // Simulações novas reproduzem o resultado a partir dos parâmetros guardados; as antigas usam as colunas.
+            var p = ParametrosSimulacao.Desserializar(simulacao.ParametrosJson)
+                ?? new ParametrosSimulacao(simulacao.ValorImovel, simulacao.ValorEntrada, simulacao.TaxaJuros, simulacao.PrazoMeses, simulacao.SistemaAmortizacao);
+
             return _simuladorService.SimularFinanciamento(new SimulacaoRequestDto
             {
-                ValorImovel = simulacao.ValorImovel,
-                ValorEntrada = simulacao.ValorEntrada,
-                PrazoFinanciamento = simulacao.PrazoMeses,
-                TaxaJuros = simulacao.TaxaJuros,
-                TipoFinanciamento = simulacao.SistemaAmortizacao
+                ValorImovel = p.ValorImovel,
+                ValorEntrada = p.ValorEntrada,
+                PrazoFinanciamento = p.PrazoMeses,
+                TaxaJuros = p.TaxaJuros,
+                TipoFinanciamento = p.Sistema
             });
         }
     }

@@ -33,6 +33,9 @@ namespace SimuladorFinanciamentoApi.Migrations
                     b.Property<DateTime>("DataCriacao")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("ParametrosJson")
+                        .HasColumnType("jsonb");
+
                     b.Property<int>("PrazoMeses")
                         .HasColumnType("integer");
 
@@ -55,6 +58,11 @@ namespace SimuladorFinanciamentoApi.Migrations
                     b.Property<decimal>("ValorImovel")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("VersaoCalculo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
 
                     b.HasKey("Id");
 

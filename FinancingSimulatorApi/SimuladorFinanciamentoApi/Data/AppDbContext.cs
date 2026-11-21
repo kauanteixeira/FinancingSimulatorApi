@@ -32,6 +32,8 @@ namespace SimuladorFinanciamentoApi.Data
                 e.Property(s => s.ValorEntrada).HasPrecision(18, 2);
                 e.Property(s => s.TaxaJuros).HasPrecision(9, 4); // percentual ao mês
                 e.Property(s => s.SistemaAmortizacao).HasMaxLength(10).IsRequired();
+                e.Property(s => s.ParametrosJson).HasColumnType("jsonb");
+                e.Property(s => s.VersaoCalculo).HasDefaultValue(VersoesCalculo.Legado); // linhas existentes viram versão 1
 
                 // Apagar um usuário apaga as simulações dele (cascata). É o comportamento desde a primeira
                 // migration; mantido porque simulação sem dono não tem utilidade.

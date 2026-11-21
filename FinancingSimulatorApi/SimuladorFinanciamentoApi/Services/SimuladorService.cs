@@ -17,16 +17,41 @@ namespace SimuladorFinanciamentoApi.Services
 
         public SimulacaoResponseDto SimularFinanciamento(SimulacaoRequestDto request)
         {
-            if (request.ValorEntrada >= request.ValorImovel)
-            {
-                throw new RegraDeNegocioException("O valor de entrada deve ser menor que o valor do imóvel.");
-            }
+            ValidarEntrada(request);
 
             if (!TipoFinanciamentoExtensions.TryParse(request.TipoFinanciamento, out var tipo))
             {
                 throw new RegraDeNegocioException("Tipo de financiamento deve ser 'SAC' ou 'PRICE'.");
             }
 
+            return Calcular(request, tipo);
+        }
+
+        public ComparacaoResponseDto Comparar(CompararSimulacaoRequestDto request)
+        {
+            ValidarEntrada(request);
+
+            var sac = Calcular(request, TipoFinanciamento.Sac);
+            var price = Calcular(request, TipoFinanciamento.Price);
+
+            return new ComparacaoResponseDto
+            {
+                Sac = sac,
+                Price = price,
+                Resumo = ComparadorSistemas.Comparar(sac.Parcelas, price.Parcelas)
+            };
+        }
+
+        private static void ValidarEntrada(FinanciamentoRequestDto request)
+        {
+            if (request.ValorEntrada >= request.ValorImovel)
+            {
+                throw new RegraDeNegocioException("O valor de entrada deve ser menor que o valor do imóvel.");
+            }
+        }
+
+        private SimulacaoResponseDto Calcular(FinanciamentoRequestDto request, TipoFinanciamento tipo)
+        {
             var financiamento = new Financiamento
             {
                 ValorImovel = request.ValorImovel,

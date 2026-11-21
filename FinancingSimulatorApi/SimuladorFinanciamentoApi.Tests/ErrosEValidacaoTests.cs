@@ -16,6 +16,9 @@ public class FabricaComFalha : Fabrica
     {
         public SimulacaoResponseDto SimularFinanciamento(SimulacaoRequestDto request) =>
             throw new InvalidOperationException("SEGREDO-INTERNO Host=db;Password=abc");
+
+        public ComparacaoResponseDto Comparar(CompararSimulacaoRequestDto request) =>
+            throw new InvalidOperationException("SEGREDO-INTERNO Host=db;Password=abc");
     }
 }
 

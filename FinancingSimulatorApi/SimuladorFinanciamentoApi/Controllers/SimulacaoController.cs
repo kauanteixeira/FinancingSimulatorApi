@@ -34,6 +34,18 @@ namespace SimuladorFinanciamentoApi.Controllers
             return Ok(ApiResponseDto<SimulacaoResponseDto>.Ok(resultado, "Simulação realizada com sucesso."));
         }
 
+        /// <summary>Compara SAC e Price com os mesmos dados (sem salvar). Aberto a anônimos.</summary>
+        [HttpPost("comparar")]
+        [EnableRateLimiting(RateLimitingOptions.PoliticaSimulacao)]
+        [ProducesResponseType(typeof(ApiResponseDto<ComparacaoResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status429TooManyRequests)]
+        public IActionResult Comparar(CompararSimulacaoRequestDto request)
+        {
+            var resultado = _simuladorService.Comparar(request);
+            return Ok(ApiResponseDto<ComparacaoResponseDto>.Ok(resultado, "Comparação realizada com sucesso."));
+        }
+
         /// <summary>Simula e salva no histórico do usuário autenticado.</summary>
         [Authorize]
         [HttpPost("salvar")]

@@ -1,0 +1,40 @@
+# Progresso da etapa 2
+
+Branch de trabalho: `feature/etapa2-funcionalidades` (criada a partir do `main` depois do merge de `refactor/organizacao-seguranca`).
+Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois do merge).
+**Se a sessão for interrompida, retomar a partir da primeira fase não marcada abaixo.**
+
+## Linha de base (Fase 0)
+
+| Item | Resultado |
+|------|-----------|
+| `dotnet build` | 0 avisos, 0 erros |
+| `dotnet test` | 85 testes, todos verdes |
+| `dotnet list package --vulnerable --include-transitive` | nenhum pacote vulnerável |
+| Front `npm ci` | ok |
+| Front `npm run build` | ok (vite, 1755 módulos) |
+| Front `npm run typecheck` | **falhava** na linha de base: `tsconfig.json` tinha `"ignoreDeprecations": "6.0"`, valor inválido para o TypeScript 5.9.3 instalado (erro TS5103). Corrigido na Fase 5 |
+| Backup do projeto | `~/Backups/FinanVision_etapa2_<data>/projeto/` (sem `node_modules`, `bin`, `obj`) |
+| Backup do banco | dump no mesmo diretório, permissão 600. Restauração verificada em banco temporário (3 tabelas, 4 usuários, 1 simulação, hashes dos dados idênticos); banco temporário apagado |
+| Banco de desenvolvimento antes da etapa | só a migration inicial aplicada (as migrations da refatoração ainda não tinham sido aplicadas) |
+
+## Fases
+
+- [x] Fase 0: preparação (sem commit; merge `dd752cb` no `main`)
+- [x] Fase 1: A, comparação SAC x Price, `saldoAposPagamento`, `ParametrosJson` e `VersaoCalculo`
+- [ ] Fase 2: B, perfil financeiro e capacidade de pagamento
+- [ ] Fase 3: C, parcela real e CET
+- [ ] Fase 4: D, simulação reversa
+- [ ] Fase 5: front, marco 1
+- [ ] Fase 6: E, amortização extra
+- [ ] Fase 7: F, excluir, limite de 5 e comparar salvas
+- [ ] Fase 8: front, marco 2 (gráficos e exportação, G)
+- [ ] Fase 9: documentação para a banca
+- [ ] Fase 10: verificação final
+
+## Registro por fase
+
+### Fase 1
+
+- Migration `AdicionaParametrosJsonEVersaoCalculo` revisada (só `ALTER TABLE ... ADD`), aplicada no banco de teste e no banco local de desenvolvimento (junto das duas migrations da refatoração que estavam pendentes). Dados do banco de desenvolvimento preservados (4 usuários, todos com perfil `Usuario`; 1 simulação, versão de cálculo 1).
+- 110 testes verdes (25 novos).
