@@ -2,6 +2,7 @@ using SimuladorFinanciamentoApi.Domain;
 using SimuladorFinanciamentoApi.Domain.Calculo;
 using SimuladorFinanciamentoApi.DTOs.Requests;
 using SimuladorFinanciamentoApi.DTOs.Responses;
+using SimuladorFinanciamentoApi.Exceptions;
 
 namespace SimuladorFinanciamentoApi.Services
 {
@@ -18,12 +19,12 @@ namespace SimuladorFinanciamentoApi.Services
         {
             if (request.ValorEntrada >= request.ValorImovel)
             {
-                throw new ArgumentException("O valor de entrada deve ser menor que o valor do imóvel.");
+                throw new RegraDeNegocioException("O valor de entrada deve ser menor que o valor do imóvel.");
             }
 
             if (!TipoFinanciamentoExtensions.TryParse(request.TipoFinanciamento, out var tipo))
             {
-                throw new ArgumentException("Tipo de financiamento deve ser 'SAC' ou 'PRICE'.");
+                throw new RegraDeNegocioException("Tipo de financiamento deve ser 'SAC' ou 'PRICE'.");
             }
 
             var financiamento = new Financiamento

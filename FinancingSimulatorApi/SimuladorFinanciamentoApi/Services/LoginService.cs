@@ -16,7 +16,7 @@ namespace SimuladorFinanciamentoApi.Services
 
         public async Task<Usuario?> AutenticarAsync(LoginRequestDto dto)
         {
-            var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.Email == dto.Email);
+            var usuario = await _context.Usuarios.AsNoTracking().FirstOrDefaultAsync(u => u.Email.ToLower() == dto.Email);
             if (usuario == null)
                 return null;
 

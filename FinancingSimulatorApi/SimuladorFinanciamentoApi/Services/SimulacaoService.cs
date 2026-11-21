@@ -3,6 +3,7 @@ using SimuladorFinanciamentoApi.Data;
 using SimuladorFinanciamentoApi.Domain;
 using SimuladorFinanciamentoApi.DTOs.Requests;
 using SimuladorFinanciamentoApi.DTOs.Responses;
+using SimuladorFinanciamentoApi.Exceptions;
 
 namespace SimuladorFinanciamentoApi.Services
 {
@@ -41,6 +42,7 @@ namespace SimuladorFinanciamentoApi.Services
         public async Task<List<SimulacaoHistoricoResponseDto>> ObterHistoricoAsync(int usuarioId)
         {
             return await _context.Simulacoes
+                .AsNoTracking()
                 .Where(s => s.UsuarioId == usuarioId)
                 .OrderByDescending(s => s.DataCriacao)
                 .Select(s => new SimulacaoHistoricoResponseDto
@@ -56,15 +58,12 @@ namespace SimuladorFinanciamentoApi.Services
                 .ToListAsync();
         }
 
-        public async Task<SimulacaoResponseDto?> ObterDetalhesAsync(int simulacaoId, int usuarioId)
+        public async Task<SimulacaoResponseDto> ObterDetalhesAsync(int simulacaoId, int usuarioId)
         {
             var simulacao = await _context.Simulacoes
-                .FirstOrDefaultAsync(s => s.Id == simulacaoId && s.UsuarioId == usuarioId);
-
-            if (simulacao == null)
-            {
-                return null;
-            }
+                                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == simulacaoId && s.UsuarioId == usuarioId)
+                ?? throw new RecursoNaoEncontradoException("Simulação não encontrada.");
 
             return _simuladorService.SimularFinanciamento(new SimulacaoRequestDto
             {

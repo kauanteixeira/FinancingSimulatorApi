@@ -10,3 +10,9 @@ Registro das escolhas conservadoras feitas durante a refatoração.
 6. **Os modelos mudaram de namespace** (`Models` para `Domain`). O snapshot de migrations mantém os nomes antigos como texto; `dotnet ef migrations has-pending-model-changes` confirma que não há diferença e o snapshot será reescrito na próxima migration.
 7. **Controllers sem `Async` no nome das actions** (convenção do ASP.NET); serviços com `Async`.
 8. **Fim de linha:** arquivos antigos do projeto estão em CRLF e os recriados nesta refatoração em LF. Mistura cosmética, não normalizada para não gerar um diff enorme.
+9. **Regra de negócio continua 400, não 422** (Fase 4), para não mudar o que o front já trata. Códigos usados: 200, 201 (cadastro), 400, 401, 403, 404, 409 (e-mail duplicado), 413, 429, 500.
+10. **Cadastro responde 201** em vez de 200. O front só checa `response.ok`, então não quebra; registrado em `CONTRATO_API.md`.
+11. **E-mail normalizado no DTO** (setter faz trim e minúsculas), por isso vale para cadastro, login e atualização sem repetir código. A comparação no banco usa `ToLower()` porque contas antigas podem ter e-mail com maiúsculas; os dados existentes **não são alterados** (nenhum UPDATE em massa). O índice único da Fase 5 é sensível a maiúsculas e só serve de rede de proteção; a unicidade "de verdade" vem da checagem no serviço.
+12. **Mensagens de validação do framework em inglês** (JSON inválido, tipo errado, id de rota inválido) viram texto genérico em português ("O campo 'x' é inválido."), para não vazar detalhes técnicos de caminho e byte.
+13. **Mensagem de e-mail duplicado** ("Este e-mail já está cadastrado.") permite descobrir se um e-mail existe via cadastro. Risco aceito: é inerente a cadastro sem confirmação por e-mail (registrado em `SEGURANCA.md`).
+14. **Login sem tamanho mínimo de senha** (antes exigia 6): contas antigas precisam continuar entrando, e a política forte vale só para criação.

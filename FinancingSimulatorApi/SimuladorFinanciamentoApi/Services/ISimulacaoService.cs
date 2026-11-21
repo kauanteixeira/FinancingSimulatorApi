@@ -7,6 +7,6 @@ namespace SimuladorFinanciamentoApi.Services
     {
         Task<SimulacaoResponseDto> SimularESalvarAsync(SimulacaoRequestDto request, int usuarioId);
         Task<List<SimulacaoHistoricoResponseDto>> ObterHistoricoAsync(int usuarioId);
-        Task<SimulacaoResponseDto?> ObterDetalhesAsync(int simulacaoId, int usuarioId);
+        Task<SimulacaoResponseDto> ObterDetalhesAsync(int simulacaoId, int usuarioId);
     }
 }

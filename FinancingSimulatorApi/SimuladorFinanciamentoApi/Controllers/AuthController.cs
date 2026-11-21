@@ -9,6 +9,7 @@ namespace SimuladorFinanciamentoApi.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
+    [Produces("application/json")]
     public class AuthController : ControllerBase
     {
         private readonly ILoginService _loginService;
@@ -20,7 +21,11 @@ namespace SimuladorFinanciamentoApi.Controllers
             _tokenService = tokenService;
         }
 
+        /// <summary>Autentica e devolve o token JWT.</summary>
         [HttpPost("login")]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> Login(LoginRequestDto dto)
         {
             var usuario = await _loginService.AutenticarAsync(dto);
@@ -31,8 +36,11 @@ namespace SimuladorFinanciamentoApi.Controllers
             return Ok(ApiResponseDto<object>.Ok(new { token }, "Login realizado com sucesso."));
         }
 
+        /// <summary>Dados do usuário autenticado (lidos do token).</summary>
         [Authorize]
         [HttpGet("me")]
+        [ProducesResponseType(typeof(ApiResponseDto<MeResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public IActionResult Me()
         {
             var me = new MeResponseDto
