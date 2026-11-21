@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using SimuladorFinanciamentoApi.Configuration;
 using SimuladorFinanciamentoApi.DTOs.Requests;
 using SimuladorFinanciamentoApi.DTOs.Responses;
 using SimuladorFinanciamentoApi.Services;
@@ -23,9 +25,11 @@ namespace SimuladorFinanciamentoApi.Controllers
 
         /// <summary>Autentica e devolve o token JWT.</summary>
         [HttpPost("login")]
+        [EnableRateLimiting(RateLimitingOptions.PoliticaLogin)]
         [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status429TooManyRequests)]
         public async Task<IActionResult> Login(LoginRequestDto dto)
         {
             var usuario = await _loginService.AutenticarAsync(dto);

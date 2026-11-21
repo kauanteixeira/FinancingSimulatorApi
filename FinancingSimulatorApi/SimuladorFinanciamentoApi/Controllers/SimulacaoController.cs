@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SimuladorFinanciamentoApi.Configuration;
 using SimuladorFinanciamentoApi.DTOs.Requests;
 using SimuladorFinanciamentoApi.DTOs.Responses;
@@ -23,8 +24,10 @@ namespace SimuladorFinanciamentoApi.Controllers
 
         /// <summary>Simula um financiamento (SAC ou PRICE) sem salvar. Aberto a anônimos.</summary>
         [HttpPost]
+        [EnableRateLimiting(RateLimitingOptions.PoliticaSimulacao)]
         [ProducesResponseType(typeof(ApiResponseDto<SimulacaoResponseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status429TooManyRequests)]
         public IActionResult Simular(SimulacaoRequestDto request)
         {
             var resultado = _simuladorService.SimularFinanciamento(request);

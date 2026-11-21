@@ -5,6 +5,13 @@ using SimuladorFinanciamentoApi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var tamanhoMaximoCorpo = SegurancaConfiguration.TamanhoMaximoCorpo(builder.Configuration);
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    kestrel.AddServerHeader = false;
+    kestrel.Limits.MaxRequestBodySize = tamanhoMaximoCorpo;
+});
+
 builder.Services.AddControllers();
 builder.Services.AddRespostaDeValidacaoPadrao();
 builder.Services.AddServicosDaAplicacao();
@@ -14,27 +21,24 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddSwaggerComJwt();
 builder.Services.AddAutenticacaoJwt(builder.Configuration);
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("PermitirFront", policy =>
-    {
-        policy.WithOrigins(
-                "http://localhost:3000",
-                "http://localhost:5173"
-            )
-            .AllowAnyHeader()
-            .AllowAnyMethod();
-    });
-});
+builder.Services.AddCorsPorConfiguracao(builder.Configuration, builder.Environment);
+builder.Services.AddRateLimitingPorIp(builder.Configuration);
 
 var app = builder.Build();
 
 // Primeiro: captura qualquer exceção dos middlewares seguintes e devolve o envelope.
 app.UseMiddleware<TratamentoExcecoesMiddleware>();
+app.UseCabecalhosDeSeguranca();
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
+app.UseLimiteDeCorpo(tamanhoMaximoCorpo);
 app.UseCors("PermitirFront");
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 

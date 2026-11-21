@@ -11,6 +11,7 @@ public class Fabrica : WebApplicationFactory<Program>
 {
     private readonly string _db = Guid.NewGuid().ToString();
     protected virtual string Ambiente => "Production";
+    protected virtual bool LimitesAltos => true;
     protected virtual void AjustarServicos(IServiceCollection services) { }
 
     protected override void ConfigureWebHost(IWebHostBuilder b)
@@ -20,6 +21,10 @@ public class Fabrica : WebApplicationFactory<Program>
         b.UseSetting("Jwt:Issuer", "teste");
         b.UseSetting("Jwt:Audience", "teste");
         b.UseSetting("ConnectionStrings:DefaultConnection", "Host=x;Database=x");
+        // Rate limiting alto nos testes gerais (os testes de limite usam FabricaRateLimit, com os valores padrão).
+        if (LimitesAltos)
+            foreach (var chave in new[] { "LoginPorJanela", "SimulacaoPorJanela", "GeralPorJanela" })
+                b.UseSetting($"RateLimiting:{chave}", "100000");
         b.UseSetting("Admin:Email", ApiHelpers.AdminEmail);
         b.UseSetting("Admin:Senha", ApiHelpers.AdminSenha);
         b.ConfigureServices(s =>

@@ -4,8 +4,8 @@ Branch: `refactor/organizacao-seguranca` (tag base: `baseline-antes-refatoracao`
 
 ## Estado
 
-- Fase atual: 7
-- Concluídas: 0, 1, 2, 3, 4, 5, 6
+- Fase atual: 8
+- Concluídas: 0, 1, 2, 3, 4, 5, 6, 7
 
 ## Fases
 
@@ -16,7 +16,7 @@ Branch: `refactor/organizacao-seguranca` (tag base: `baseline-antes-refatoracao`
 - [x] 4 Erros e padronização
 - [x] 5 Banco de dados
 - [x] 6 Perfis e permissões
-- [ ] 7 Segurança da API
+- [x] 7 Segurança da API
 - [ ] 8 Dependências
 - [ ] 9 Preparação para a etapa 2
 - [ ] 10 Verificação final
@@ -60,7 +60,13 @@ Ver `DECISOES.md`.
 
 ## Notas da Fase 6
 
-- 70 testes verdes. `PermissoesTests` prova cada linha da matriz (`PERMISSOES.md`).
+- `PermissoesTests` prova cada linha da matriz (`PERMISSOES.md`).
 - Migration `AdicionaRoleEmUsuario` aplicada em `finanvision_teste`: contas antigas viraram `Usuario`.
 - JWT valida chave com 32 bytes ou mais e `ClockSkew` de 30 s na inicialização.
 - Pendente de verificação real (Fase 10): cascata de exclusão no PostgreSQL e criação do Admin inicial contra o banco de teste.
+
+## Notas da Fase 7
+
+- 85 testes verdes (rate limit, corpo, CORS, cabeçalhos, HTTPS e HSTS em `SegurancaTests`; `AdminInicialTests`).
+- Achado do security-guidance tratado: Admin inicial não promove conta existente (commit separado `fix(auth)`).
+- Limites de rate limit e de corpo configuráveis (`RateLimiting:*`, `Seguranca:TamanhoMaximoCorpoBytes`); os testes gerais usam limites altos e `FabricaRateLimit` usa os padrões.
