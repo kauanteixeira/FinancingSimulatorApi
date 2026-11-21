@@ -29,8 +29,8 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 - [x] Fase 6: E, amortização extra (commit `dba81b3`)
 - [x] Fase 7: F, excluir, limite de 5 e comparar salvas (commit `4c0058d`)
 - [x] Fase 8: front, marco 2 (gráficos e exportação, G) (commits `3bd0e39`, `d047d46`)
-- [x] Fase 9: documentação para a banca
-- [ ] Fase 10: verificação final
+- [x] Fase 9: documentação para a banca (commits `1901a8e`, `e766090`)
+- [x] Fase 10: verificação final
 
 ## Registro por fase
 
@@ -83,3 +83,22 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 - Os 5 diagramas Mermaid (camadas, Strategy, duas sequências e o ER) foram validados com o parser oficial do Mermaid, num diretório temporário fora do projeto.
 - Todos os exemplos numéricos de `FUNCIONALIDADES.md` e do roteiro foram calculados chamando a API real.
 - Ajuste achado ao coletar os exemplos: no aporte mensal com redução de parcela o saldo pode zerar antes do prazo; o texto da tela de amortização extra e a documentação foram corrigidos para explicar isso.
+
+### Fase 10: verificação final
+
+| Item | Resultado |
+|---|---|
+| `dotnet build` | 0 avisos, 0 erros |
+| `dotnet test` | 315 testes, todos verdes |
+| `dotnet list package --vulnerable --include-transitive` | limpo (API e testes) |
+| Front `typecheck` e `build` | verdes, sem avisos; `npm audit --omit=dev`: 0 vulnerabilidades |
+| `verificar-schemas.mts` e `verificar-exportacao.mts` | passaram |
+| Migrations do zero | banco novo (`finanvision_smoke`) migrado com as 5 migrations; `has-pending-model-changes` sem mudanças; banco apagado depois |
+| API e front juntos | API (Development) contra o banco novo e o Vite no mesmo ambiente: front serve `/` e compila as 10 páginas e o `main` sem erro; CORS libera a origem `localhost:5173` com `Authorization` e recusa outras |
+| `scripts/smoke.sh` do zero | **63 verificações ok, 0 falhas**; usuário descartável apagado pelo Admin descartável |
+| API contra o banco de desenvolvimento (somente leitura) | sobe, login inexistente responde 401 (a consulta usa as colunas novas), rotas anônimas 200, sem 5xx e sem escrita (continuam 4 usuários) |
+| Segredos | `git grep` em arquivos versionados e no diff da etapa 2: nada (a única ocorrência é uma string fictícia de um teste); `appsettings.json` não está no repositório |
+| Rotas anônimas | todas as de cálculo usam a política `simulacao` (30 por minuto); login usa a política `login`; o cadastro (`POST /api/Usuarios`, existente desde a etapa 1) fica sob o limite geral de 100 por minuto, que vale para todas as rotas |
+| Logs | no smoke, 513 linhas de log da API: nenhum valor do perfil, senha ou token (os comandos do EF aparecem com `@p0='?'`, só nomes de coluna); teste automatizado também cobre o erro 500 |
+| Travessões e emojis | nenhum nos arquivos alterados (busca por `—` e por emojis) |
+| Revisão de segurança final (skill, diff completo da etapa 2) | **nenhum achado com confiança 8 ou mais** |

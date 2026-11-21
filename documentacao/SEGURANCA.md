@@ -69,6 +69,6 @@ Foram feitas com o skill de revisão de segurança sobre o diff da branch, em tr
 
 - **Bloco 1** (comparação, perfil, custos, reversa e front de marco 1): nenhum achado com confiança 8 ou mais.
 - **Bloco 2** (amortização extra, exclusão, limite e comparação de salvas, gráficos e exportação): nenhum achado com confiança 8 ou mais. Examinados: verificação de dono em excluir e comparar, SQL parametrizado na trava de linha, neutralização de fórmulas no CSV, parâmetros de URL só numéricos no front.
-- **Final** (diff completo da etapa 2): ver `PROGRESSO_ETAPA2.md`.
+- **Final** (diff completo da etapa 2): nenhum achado com confiança 8 ou mais. Verificações extras: nenhum segredo no repositório, nenhuma rota anônima sem limite de requisições, nenhum dado do perfil, senha ou token nos logs (conferido num smoke com 513 linhas de log).
 
 Na etapa 1, uma revisão automática apontou o pré-sequestro do Admin inicial (promover uma conta existente); foi corrigido na hora e tem teste.
