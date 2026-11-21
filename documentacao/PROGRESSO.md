@@ -4,8 +4,8 @@ Branch: `refactor/organizacao-seguranca` (tag base: `baseline-antes-refatoracao`
 
 ## Estado
 
-- Fase atual: 8
-- Concluídas: 0, 1, 2, 3, 4, 5, 6, 7
+- Fase atual: 9
+- Concluídas: 0, 1, 2, 3, 4, 5, 6, 7, 8
 
 ## Fases
 
@@ -17,7 +17,7 @@ Branch: `refactor/organizacao-seguranca` (tag base: `baseline-antes-refatoracao`
 - [x] 5 Banco de dados
 - [x] 6 Perfis e permissões
 - [x] 7 Segurança da API
-- [ ] 8 Dependências
+- [x] 8 Dependências
 - [ ] 9 Preparação para a etapa 2
 - [ ] 10 Verificação final
 - [ ] 11 README
@@ -70,3 +70,7 @@ Ver `DECISOES.md`.
 - 85 testes verdes (rate limit, corpo, CORS, cabeçalhos, HTTPS e HSTS em `SegurancaTests`; `AdminInicialTests`).
 - Achado do security-guidance tratado: Admin inicial não promove conta existente (commit separado `fix(auth)`).
 - Limites de rate limit e de corpo configuráveis (`RateLimiting:*`, `Seguranca:TamanhoMaximoCorpoBytes`); os testes gerais usam limites altos e `FabricaRateLimit` usa os padrões.
+
+## Notas da Fase 8
+
+- Build com 0 avisos; zero pacotes vulneráveis. Detalhes em `DEPENDENCIAS.md`.
