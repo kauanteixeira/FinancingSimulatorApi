@@ -14,9 +14,12 @@ namespace SimuladorFinanciamentoApi.Services
         private readonly Dictionary<TipoFinanciamento, ISistemaAmortizacao> _sistemas;
         private readonly ICalculadoraCustos _calculadoraCustos;
         private readonly ReferenciasDidaticas _referencias;
+        private readonly ICalculadoraAmortizacaoExtra _calculadoraAporte;
 
-        public SimuladorService(IEnumerable<ISistemaAmortizacao> sistemas, ICalculadoraCustos calculadoraCustos, ReferenciasDidaticas referencias)
+        public SimuladorService(IEnumerable<ISistemaAmortizacao> sistemas, ICalculadoraCustos calculadoraCustos, ReferenciasDidaticas referencias,
+            ICalculadoraAmortizacaoExtra calculadoraAporte)
         {
+            _calculadoraAporte = calculadoraAporte;
             _sistemas = sistemas.ToDictionary(s => s.Tipo);
             _calculadoraCustos = calculadoraCustos;
             _referencias = referencias;
@@ -89,6 +92,43 @@ namespace SimuladorFinanciamentoApi.Services
                 TotalJuros = simulado.TotalJuros,
                 LimitadoAoTeto = calculo.LimitadoAoTeto
             };
+        }
+
+        public AmortizacaoExtraResponseDto SimularAmortizacaoExtra(AmortizacaoExtraRequestDto request)
+        {
+            var parametros = Preparar(request) with { Custos = null };   // custos não se aplicam ao cálculo de aportes
+            var plano = MontarPlano(request.AmortizacaoExtra!, parametros);
+
+            TipoFinanciamentoExtensions.TryParse(parametros.Sistema, out var tipo);
+            var original = Simular(parametros);
+            var comAportes = _calculadoraAporte.Calcular(_sistemas[tipo], parametros.ValorImovel - parametros.ValorEntrada,
+                parametros.TaxaJuros / 100m, parametros.PrazoMeses, plano);
+
+            return new AmortizacaoExtraResponseDto
+            {
+                Original = original,
+                ComAportes = comAportes,
+                JurosEconomizados = original.TotalJuros - comAportes.TotalJuros,
+                MesesEconomizados = original.Parcelas.Count - comAportes.Prazo,
+                NovoPrazo = comAportes.Prazo,
+                TotalPagoOriginal = original.TotalPago,
+                TotalPagoComAportes = comAportes.TotalPago,
+                NovaParcelaInicial = comAportes.NovaParcelaInicial
+            };
+        }
+
+        private static PlanoAporte MontarPlano(AporteRequestDto a, ParametrosSimulacao p)
+        {
+            if (!AporteTextos.TryParse(a.Tipo, out TipoAporte tipo))
+                throw new RegraDeNegocioException("O tipo do aporte deve ser 'Mensal' ou 'Unica'.");
+            if (!AporteTextos.TryParse(a.Efeito, out EfeitoAporte efeito))
+                throw new RegraDeNegocioException("O efeito do aporte deve ser 'ReduzirPrazo' ou 'ReduzirParcela'.");
+            if (a.Valor!.Value > p.ValorImovel)
+                throw new RegraDeNegocioException("O valor do aporte não pode passar do valor do imóvel.");
+            if (a.MesInicial!.Value > p.PrazoMeses)
+                throw new RegraDeNegocioException("O mês do aporte deve estar entre 1 e o prazo do financiamento.");
+
+            return new PlanoAporte(tipo, a.Valor.Value, a.MesInicial.Value, efeito);
         }
 
         public SimulacaoResponseDto Simular(ParametrosSimulacao p)

@@ -20,6 +20,7 @@ public class FabricaComFalha : Fabrica
         public SimulacaoResponseDto SimularFinanciamento(SimulacaoRequestDto request) => throw Falha();
         public ComparacaoResponseDto Comparar(CompararSimulacaoRequestDto request) => throw Falha();
         public ReversaResponseDto SimularReversa(ReversaRequestDto request) => throw Falha();
+        public AmortizacaoExtraResponseDto SimularAmortizacaoExtra(AmortizacaoExtraRequestDto request) => throw Falha();
     }
 }
 

@@ -20,5 +20,8 @@ namespace SimuladorFinanciamentoApi.Domain.Calculo
 
             return parcelas;
         }
+
+        public decimal AmortizacaoExataDoMes(decimal saldoAbertura, decimal valorFinanciado, decimal taxaMensal, int prazoMeses, int mes) =>
+            valorFinanciado / prazoMeses;
     }
 }

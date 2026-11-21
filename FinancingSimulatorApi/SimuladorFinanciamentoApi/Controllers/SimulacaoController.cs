@@ -61,6 +61,21 @@ namespace SimuladorFinanciamentoApi.Controllers
             return Ok(ApiResponseDto<ReversaResponseDto>.Ok(resultado, "Simulação reversa realizada com sucesso."));
         }
 
+        /// <summary>
+        /// Amortização extra: mostra quanto se economiza em juros e meses pagando a mais (aporte mensal ou único,
+        /// reduzindo o prazo ou a parcela). Aberto a anônimos; não salva nada.
+        /// </summary>
+        [HttpPost("amortizacao-extra")]
+        [EnableRateLimiting(RateLimitingOptions.PoliticaSimulacao)]
+        [ProducesResponseType(typeof(ApiResponseDto<AmortizacaoExtraResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status429TooManyRequests)]
+        public IActionResult AmortizacaoExtra(AmortizacaoExtraRequestDto request)
+        {
+            var resultado = _simuladorService.SimularAmortizacaoExtra(request);
+            return Ok(ApiResponseDto<AmortizacaoExtraResponseDto>.Ok(resultado, "Amortização extra calculada com sucesso."));
+        }
+
         /// <summary>Simula e salva no histórico do usuário autenticado.</summary>
         [Authorize]
         [HttpPost("salvar")]

@@ -23,6 +23,7 @@ namespace SimuladorFinanciamentoApi.Configuration
             referencias.Validar();
             services.AddSingleton(referencias);
             services.AddSingleton<ICalculadoraCustos, CalculadoraCustos>();
+            services.AddSingleton<ICalculadoraAmortizacaoExtra, CalculadoraAmortizacaoExtra>();
             services.AddSingleton<IAvaliadorPerfil, AvaliadorPerfil>();
             services.AddScoped<IPerfilFinanceiroService, PerfilFinanceiroService>();
 

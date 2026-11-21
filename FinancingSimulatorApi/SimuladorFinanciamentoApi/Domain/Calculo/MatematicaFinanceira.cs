@@ -28,6 +28,13 @@ namespace SimuladorFinanciamentoApi.Domain.Calculo
             return resultado;
         }
 
+        /// <summary>Parcela fixa exata da tabela Price: PV * i / (1 - (1 + i)^-n). Escrita com 1/fator para não estourar o decimal.</summary>
+        public static decimal ParcelaFixaPrice(decimal valorFinanciado, decimal taxaMensal, int prazoMeses)
+        {
+            var fator = Potencia(1m + taxaMensal, prazoMeses);
+            return valorFinanciado * taxaMensal / (1m - 1m / fator);
+        }
+
         /// <summary>
         /// Monta a parcela exibida a partir do cronograma exato (sem arredondar no meio do caminho).
         /// O saldo exibido é sempre o saldo exato arredondado e a amortização é a diferença entre dois saldos

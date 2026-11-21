@@ -9,9 +9,7 @@ namespace SimuladorFinanciamentoApi.Domain.Calculo
         {
             var parcelas = new List<Parcela>(prazoMeses);
 
-            // PMT = PV * i / (1 - (1 + i)^-n). Escrito com 1/fator para não estourar o decimal com valores altos.
-            var fator = MatematicaFinanceira.Potencia(1m + taxaMensal, prazoMeses);
-            var parcelaExata = valorFinanciado * taxaMensal / (1m - 1m / fator);
+            var parcelaExata = MatematicaFinanceira.ParcelaFixaPrice(valorFinanciado, taxaMensal, prazoMeses);
             var saldoExato = valorFinanciado;
 
             for (int mes = 1; mes <= prazoMeses; mes++)
@@ -24,5 +22,8 @@ namespace SimuladorFinanciamentoApi.Domain.Calculo
 
             return parcelas;
         }
+
+        public decimal AmortizacaoExataDoMes(decimal saldoAbertura, decimal valorFinanciado, decimal taxaMensal, int prazoMeses, int mes) =>
+            MatematicaFinanceira.ParcelaFixaPrice(valorFinanciado, taxaMensal, prazoMeses) - saldoAbertura * taxaMensal;
     }
 }

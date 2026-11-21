@@ -25,8 +25,8 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 - [x] Fase 2: B, perfil financeiro e capacidade de pagamento (commit `9c58cbe`)
 - [x] Fase 3: C, parcela real e CET (commit `cfbac18`)
 - [x] Fase 4: D, simulação reversa (commit `aefa3db`)
-- [x] Fase 5: front, marco 1
-- [ ] Fase 6: E, amortização extra
+- [x] Fase 5: front, marco 1 (commits `db6cd9c`, `c6e3501`, `e77744b`, `5a1985f`, `76bda4f`)
+- [x] Fase 6: E, amortização extra
 - [ ] Fase 7: F, excluir, limite de 5 e comparar salvas
 - [ ] Fase 8: front, marco 2 (gráficos e exportação, G)
 - [ ] Fase 9: documentação para a banca
@@ -61,3 +61,7 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 - `npm run typecheck`, `npm run build` e `scripts/verificar-schemas.mts` verdes; o servidor de desenvolvimento serve `/` e compila `main`, `App` e as páginas novas sem erro.
 - `scripts/smoke.sh` contra a API real (banco de teste, Admin descartável): **41 ok, 0 falhas**, limpeza completa.
 - Revisão de segurança do Bloco 1 (skill de security review sobre o diff da branch): **nenhum achado com confiança alta**. Pontos examinados: dono do perfil sempre vindo do token (nenhuma rota recebe Id), DTOs sem Id nem Role, `ParametrosJson` gravado e lido só pelo servidor, ausência de `dangerouslySetInnerHTML` e de HTML montado a partir de texto da API no front, mensagens de erro exibidas como texto, scripts sem entrada externa. Riscos já conhecidos e aceitos continuam em `SEGURANCA.md` (token no `localStorage`, perfil lido do token por até 2 horas).
+
+### Fase 6
+
+- Sem migration (rota sem estado). 300 testes verdes (61 novos: aporte zero igual ao original em 16 cenários, casos calculados à mão em SAC para os dois efeitos, invariantes, monotonicidade, limites, rate limit compartilhado).

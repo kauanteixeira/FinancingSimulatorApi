@@ -19,5 +19,8 @@ namespace SimuladorFinanciamentoApi.Services
 
         /// <summary>Simulação reversa: o maior imóvel que cabe numa parcela, em SAC e em Price.</summary>
         ReversaResponseDto SimularReversa(ReversaRequestDto request);
+
+        /// <summary>Quanto se economiza pagando a mais (aporte mensal ou único). Não salva nada.</summary>
+        AmortizacaoExtraResponseDto SimularAmortizacaoExtra(AmortizacaoExtraRequestDto request);
     }
 }
