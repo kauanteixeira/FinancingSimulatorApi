@@ -60,4 +60,4 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 - Dependências do front (commit `db6cd9c`) e zod 4 (commit seguinte): ver `DEPENDENCIAS.md`.
 - `npm run typecheck`, `npm run build` e `scripts/verificar-schemas.mts` verdes; o servidor de desenvolvimento serve `/` e compila `main`, `App` e as páginas novas sem erro.
 - `scripts/smoke.sh` contra a API real (banco de teste, Admin descartável): **41 ok, 0 falhas**, limpeza completa.
-- Revisão de segurança do Bloco 1: ver o registro abaixo (preenchido ao concluir a revisão).
+- Revisão de segurança do Bloco 1 (skill de security review sobre o diff da branch): **nenhum achado com confiança alta**. Pontos examinados: dono do perfil sempre vindo do token (nenhuma rota recebe Id), DTOs sem Id nem Role, `ParametrosJson` gravado e lido só pelo servidor, ausência de `dangerouslySetInnerHTML` e de HTML montado a partir de texto da API no front, mensagens de erro exibidas como texto, scripts sem entrada externa. Riscos já conhecidos e aceitos continuam em `SEGURANCA.md` (token no `localStorage`, perfil lido do token por até 2 horas).
