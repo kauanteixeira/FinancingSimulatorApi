@@ -1,54 +1,72 @@
+import { lazy, Suspense } from "react";
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/not-found";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
-
-import { Home } from "@/pages/Home";
-import { Login } from "@/pages/Login";
-import { Register } from "@/pages/Register";
-import { History } from "@/pages/History";
-import { SimulationDetail } from "@/pages/SimulationDetail";
 import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import { LoadingSpinner } from "@/components/LoadingSpinner";
+import { ApiError } from "@/services/api";
+import { AuthProvider } from "@/context/AuthContext";
 
-const queryClient = new QueryClient();
+
+// Todas as páginas são carregadas sob demanda: o recharts e o zod só baixam quando a página precisa deles.
+const Home = lazy(() => import("@/pages/Home").then((m) => ({ default: m.Home })));
+const Login = lazy(() => import("@/pages/Login").then((m) => ({ default: m.Login })));
+const Register = lazy(() => import("@/pages/Register").then((m) => ({ default: m.Register })));
+const NotFound = lazy(() => import("@/pages/not-found"));
+const Forbidden = lazy(() => import("@/pages/Forbidden"));
+const History = lazy(() => import("@/pages/History").then((m) => ({ default: m.History })));
+const SimulationDetail = lazy(() => import("@/pages/SimulationDetail").then((m) => ({ default: m.SimulationDetail })));
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Erros da API (4xx e 5xx com mensagem) não se resolvem repetindo; só falha de rede tenta de novo.
+      retry: (tentativas, erro) => !(erro instanceof ApiError && erro.status !== 0) && tentativas < 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 function Router() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-card focus:px-3 focus:py-2 focus:rounded-md focus:shadow-lg">Pular para o conteúdo</a>
       <Navbar />
-      <main className="flex-1">
-        <Switch>
-          <Route path="/" component={Home} />
-          <Route path="/login" component={Login} />
-          <Route path="/cadastro" component={Register} />
-          
-          <Route path="/historico">
-            {() => <ProtectedRoute component={History} />}
-          </Route>
-          
-          <Route path="/simulacao/:id">
-            {(params) => <ProtectedRoute component={SimulationDetail} id={params.id} />}
-          </Route>
-
-          <Route component={NotFound} />
-        </Switch>
+      <main id="conteudo" className="flex-1">
+        <Suspense fallback={<LoadingSpinner />}>
+          <Switch>
+            <Route path="/" component={Home} />
+            <Route path="/historico" component={History} />
+            <Route path="/simulacao/:id">{(params) => <SimulationDetail id={params.id} />}</Route>
+            <Route path="/login" component={Login} />
+            <Route path="/cadastro" component={Register} />
+            <Route path="/acesso-negado" component={Forbidden} />
+            <Route component={NotFound} />
+          </Switch>
+        </Suspense>
       </main>
+      <Footer />
     </div>
   );
 }
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <TooltipProvider>
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+              <Router />
+            </WouterRouter>
+            <Toaster />
+          </TooltipProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 
