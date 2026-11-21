@@ -19,6 +19,10 @@ namespace SimuladorFinanciamentoApi.Configuration
             perfil.Validar(); // falha na inicialização se a configuração for inconsistente
             services.AddSingleton(perfil);
 
+            var limites = configuration.GetSection("LimitesSimulacao").Get<LimitesSimulacaoConfig>() ?? new LimitesSimulacaoConfig();
+            limites.Validar();
+            services.AddSingleton(limites);
+
             var referencias = configuration.GetSection("ReferenciasDidaticas").Get<ReferenciasDidaticas>() ?? new ReferenciasDidaticas();
             referencias.Validar();
             services.AddSingleton(referencias);

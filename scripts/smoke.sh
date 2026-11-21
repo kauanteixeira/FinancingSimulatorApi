@@ -105,16 +105,47 @@ ID_SIM=$(json "['data'][0]['id']")
 chamar GET  "/api/Simulacao/$ID_SIM" 200 "detalhe da simulação salva" "" "$TOKEN"
 confere "detalhe reproduz os custos salvos" "$([[ -n "$(json "['data']['custos']['cetAnual']")" ]] && echo sim || echo nao)" "sim"
 
+echo "== Amortização extra (anônimo, sem estado)"
+EXTRA='{"valorImovel":300000,"valorEntrada":60000,"taxaJuros":1,"prazoFinanciamento":120,"tipoFinanciamento":"PRICE","amortizacaoExtra":{"tipo":"Mensal","valor":500,"mesInicial":1,"efeito":"ReduzirPrazo"}}'
+chamar POST /api/Simulacao/amortizacao-extra 200 "amortização extra: reduzir prazo" "$EXTRA"
+confere "economiza juros e meses" "$([[ "$(json "['data']['jurosEconomizados']")" != "0" && "$(json "['data']['mesesEconomizados']")" -gt 0 ]] && echo sim || echo nao)" "sim"
+chamar POST /api/Simulacao/amortizacao-extra 200 "amortização extra: reduzir parcela" "${EXTRA/ReduzirPrazo/ReduzirParcela}"
+confere "prazo mantido ao reduzir a parcela" "$(json "['data']['novoPrazo']")" "120"
+chamar POST /api/Simulacao/amortizacao-extra 400 "amortização extra inválida (mês fora do prazo)" "${EXTRA/\"mesInicial\":1/\"mesInicial\":999}"
+
+echo "== Limite de 5 simulações salvas, concorrência, comparação e exclusão"
+chamar POST /api/Simulacao/salvar 200 "salvar a 2ª simulação (SAC)" "$SIM" "$TOKEN"
+ID_SIM2=$(curl -s "$API_URL/api/Simulacao/historico" -H "Authorization: Bearer $TOKEN" | python3 -c "import sys,json;print(json.load(sys.stdin)['data'][0]['id'])")
+chamar POST /api/Simulacao/comparar-salvas 200 "comparar duas simulações salvas" "{\"ids\":[$ID_SIM,$ID_SIM2]}" "$TOKEN"
+confere "SAC tem o menor total pago entre as salvas" "$(json "['data']['simulacoes'][1]['menorTotalPago']")" "True"
+chamar POST /api/Simulacao/comparar-salvas 400 "comparar com ids repetidos" "{\"ids\":[$ID_SIM,$ID_SIM]}" "$TOKEN"
+chamar POST /api/Simulacao/comparar-salvas 400 "comparar com uma só simulação" "{\"ids\":[$ID_SIM]}" "$TOKEN"
+# 12 requisições simultâneas para as 3 vagas que restam: o banco deve aceitar exatamente 3
+CODIGOS=$(for i in $(seq 1 12); do curl -s -o /dev/null -w '%{http_code}\n' -X POST "$API_URL/api/Simulacao/salvar" -H 'Content-Type: application/json' -H "Authorization: Bearer $TOKEN" -d "$SIM" & done; wait)
+confere "concorrência: exatamente 3 salvas nas vagas restantes" "$(grep -c '^200$' <<<"$CODIGOS")" "3"
+confere "concorrência: as outras 9 recusadas com 409" "$(grep -c '^409$' <<<"$CODIGOS")" "9"
+chamar POST /api/Simulacao/salvar 409 "sexta simulação recusada" "$SIM" "$TOKEN"
+confere "mensagem do limite" "$(json "['message']")" "Você atingiu o limite de 5 simulações salvas. Exclua uma para salvar outra."
+chamar GET /api/Simulacao/historico 200 "histórico tem exatamente 5" "" "$TOKEN"
+confere "total salvo" "$(python3 -c "import sys,json;print(len(json.loads(sys.argv[1])['data']))" "$CORPO")" "5"
+chamar DELETE "/api/Simulacao/$ID_SIM2" 200 "excluir uma simulação própria" "" "$TOKEN"
+chamar GET "/api/Simulacao/$ID_SIM2" 404 "simulação excluída some" "" "$TOKEN"
+chamar POST /api/Simulacao/salvar 200 "salvar de novo depois de excluir" "$SIM" "$TOKEN"
+chamar DELETE /api/Simulacao/99999999 404 "excluir simulação inexistente" "" "$TOKEN"
+
 echo "== Permissões"
 chamar GET /api/Usuarios 403 "usuário comum não lista usuários" "" "$TOKEN"
 chamar GET /api/Simulacao/todas 403 "usuário comum não vê todas as simulações" "" "$TOKEN"
 chamar GET "/api/Usuarios/$ID_USUARIO" 200 "usuário lê a própria conta" "" "$TOKEN"
 chamar GET /api/Usuarios/1 "$([[ "$ID_USUARIO" == "1" ]] && echo 200 || echo 403)" "usuário não lê conta alheia" "" "$TOKEN"
+OUTRA=$(curl -s "$API_URL/api/Simulacao/historico" -H "Authorization: Bearer $TOKEN" | python3 -c "import sys,json;print(json.load(sys.stdin)['data'][0]['id'])")
 
 echo "== Limpeza"
 if [[ -n "${SMOKE_ADMIN_EMAIL:-}" && -n "${SMOKE_ADMIN_SENHA:-}" ]]; then
   chamar POST /api/Auth/login 200 "login do Admin (limpeza)" "{\"email\":\"$SMOKE_ADMIN_EMAIL\",\"senha\":\"$SMOKE_ADMIN_SENHA\"}"
   TOKEN_ADMIN=$(json "['data']['token']")
+  chamar GET "/api/Simulacao/todas" 200 "Admin lista todas as simulações" "" "$TOKEN_ADMIN"
+  chamar DELETE "/api/Simulacao/$OUTRA" 200 "Admin exclui simulação de qualquer usuário" "" "$TOKEN_ADMIN"
   chamar DELETE "/api/Usuarios/$ID_USUARIO" 200 "apagar usuário descartável (cascata apaga simulações e perfil)" "" "$TOKEN_ADMIN"
 else
   echo "  aviso: sem SMOKE_ADMIN_EMAIL/SMOKE_ADMIN_SENHA, o usuário $EMAIL (id $ID_USUARIO) e a simulação $ID_SIM ficam no banco."

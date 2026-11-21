@@ -82,6 +82,7 @@ namespace SimuladorFinanciamentoApi.Controllers
         [ProducesResponseType(typeof(ApiResponseDto<SimulacaoResponseDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status409Conflict)]
         public async Task<IActionResult> SimularESalvar(SimulacaoRequestDto request)
         {
             var resultado = await _simulacaoService.SimularESalvarAsync(request, Solicitante().Id);
@@ -121,6 +122,33 @@ namespace SimuladorFinanciamentoApi.Controllers
         {
             var detalhes = await _simulacaoService.ObterDetalhesAsync(Solicitante(), id);
             return Ok(ApiResponseDto<SimulacaoResponseDto>.Ok(detalhes, "Detalhes da simulação obtidos com sucesso."));
+        }
+
+        /// <summary>Exclui uma simulação salva. O dono exclui a própria; Admin exclui qualquer uma.</summary>
+        [Authorize]
+        [HttpDelete("{id}")]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> Excluir(int id)
+        {
+            await _simulacaoService.ExcluirAsync(Solicitante(), id);
+            return Ok(ApiResponseDto<object>.Ok(null!, "Simulação excluída com sucesso."));
+        }
+
+        /// <summary>Compara de 2 a 3 simulações salvas do usuário logado.</summary>
+        [Authorize]
+        [HttpPost("comparar-salvas")]
+        [ProducesResponseType(typeof(ApiResponseDto<ComparacaoSalvasResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> CompararSalvas(CompararSalvasRequestDto request)
+        {
+            var resultado = await _simulacaoService.CompararSalvasAsync(Solicitante().Id, request);
+            return Ok(ApiResponseDto<ComparacaoSalvasResponseDto>.Ok(resultado, "Comparação realizada com sucesso."));
         }
     }
 }
