@@ -1,6 +1,6 @@
-# Roadmap (etapa 2 em diante)
+# Roadmap
 
-Nada aqui foi implementado: não existem endpoints, entidades nem telas destas funcionalidades. Esta etapa só deixou os pontos de extensão prontos.
+O que foi entregue na etapa 2, o que ficou decidido não fazer e o que pode vir depois. Os pontos de extensão abaixo foram preparados na etapa 1 e usados na etapa 2.
 
 ## Pontos de extensão já prontos
 
@@ -14,34 +14,39 @@ Nada aqui foi implementado: não existem endpoints, entidades nem telas destas f
 | Envelope e exceções de domínio | `ApiResponseDto`, `Exceptions/`, middleware | Novos erros viram exceção de domínio e saem no envelope sem código extra |
 | `AppDbContextFactory` | `Data/` | Migrations novas sem subir a API |
 
-## Etapa 2: funcionalidades planejadas
+## Entregue na etapa 2
 
-### 1. Comparação SAC x Price
+| Item | Onde está |
+|---|---|
+| Comparação SAC x Price | `POST /api/Simulacao/comparar`, `ComparadorSistemas`, tela Comparar |
+| Análise de perfil (salário, tempo de serviço, tempo de registro, renda livre) | `/api/Perfil/*`, `AvaliadorPerfil`, tela Capacidade de pagamento |
+| Saldo devedor após o pagamento | campo `saldoAposPagamento` em cada parcela (aditivo; `saldoDevedor` continua sendo o saldo de abertura) |
+| Excluir simulação | `DELETE /api/Simulacao/{id}` (dono ou Admin) |
+| Custos extras | objeto `custos`, `CalculadoraCustos`, CET, referências didáticas configuráveis |
+| Quanto posso comprar | `POST /api/Simulacao/reversa`, `SimuladorReverso` |
+| Amortização extra | `POST /api/Simulacao/amortizacao-extra`, `CalculadoraAmortizacaoExtra` |
+| Limite de 5 simulações, comparar salvas | `LimitesSimulacao`, `POST /api/Simulacao/comparar-salvas` |
+| Gráficos e exportação (CSV e PDF) | `components/charts`, `lib/exportar.ts`, folha `@media print` |
+| Reprodução fiel do detalhe | `ParametrosJson` e `VersaoCalculo` em `Simulacoes` |
 
-- **Onde entra:** novo método em `ISimuladorService` (por exemplo `Comparar(request)`) que chama `SacCalculator` e `PriceCalculator` e devolve os dois resultados mais um resumo (diferença de total pago, de juros e da primeira e da última parcela). Nenhum cálculo novo: o cálculo de cada sistema já existe.
-- **API:** um endpoint novo de leitura em `SimulacaoController` (anônimo, sob o limite `simulacao`), com DTO próprio `ComparacaoRequestDto`/`ComparacaoResponseDto`.
-- **Pré-requisito:** ajustar o campo `saldoDevedor` (ver backlog) antes de exibir gráficos de saldo.
+## Decidido não fazer
 
-### 2. Análise de perfil financeiro
+- **Cota de financiamento (80% no SAC e 70% no Price)** e **prazo por idade**: nem como bloqueio nem como aviso, por complexidade, exigência de dados e desconfiança do usuário. Por isso o sistema não pede idade em lugar nenhum.
+- **Painel de administração**: os endpoints de Admin que já existiam permanecem como estão; não há tela.
 
-Campos previstos: salário, tempo de serviço, tempo de registro (carteira) e renda livre.
+## Próximos passos sugeridos
 
-- **Onde entra:** nova entidade de domínio (perfil financeiro do usuário) em `Domain/`, nova tabela e migration, serviço `IPerfilFinanceiroService` e DTOs próprios. **Dados pessoais e financeiros sensíveis:** exigem política de privacidade (LGPD), dono do dado (só o próprio usuário e, se necessário, Admin) e nenhum dado no log.
-- **Regras de decisão** (comprometimento de renda, parcela máxima) ficam em classe de domínio pura e testável, no mesmo estilo dos calculadores. Os limites (por exemplo, parcela até 30% da renda) devem ser configuração, não constante.
-- **Integração com a simulação:** a análise consome o resultado de `ISistemaAmortizacao` (primeira parcela no SAC, parcela fixa no Price) para dizer se cabe na renda.
-
-## Backlog existente
-
-| Item | Observação |
-|------|------------|
-| **Saldo devedor após o pagamento** | Hoje `Parcela.SaldoDevedor` é o saldo de abertura (antes de abater a amortização). Mudar para saldo após o pagamento (ou expor os dois) é uma mudança de contrato: afeta `InstallmentTable` e `SimulationResult` no front. Fazer junto da comparação |
-| **Excluir simulação** | `DELETE /api/Simulacao/{id}` com a regra de dono já usada em `ObterDetalhesAsync` (dono ou Admin). Hoje só dá para apagar o usuário inteiro (cascata) |
-| **Custos extras** | Seguro, tarifa e taxa de administração por parcela: novos campos opcionais na requisição e novas colunas na parcela; guardar no histórico para a simulação recalculada bater com a original |
+1. Custos reais: trocar as referências didáticas por tabelas de um banco ou simulação bancária real.
+2. Cota e idade como avisos opcionais, se o dono mudar de ideia (a estratégia de cálculo já comporta).
+3. Recuperação de senha, confirmação de e-mail e tokens com renovação.
+4. Paginação nas listagens e filtros no histórico.
+5. Testes visuais automatizados do front (hoje a verificação é por tipos, build, scripts e smoke da API).
+6. Guardar o cronograma (ou versionar o cálculo) se as fórmulas mudarem.
 
 ## Débitos técnicos conhecidos
 
-- Detalhe de simulação recalcula a cada leitura (o histórico não guarda as parcelas). Se os cálculos mudarem, simulações antigas mudam de valor. Considerar guardar um instantâneo ou versionar o cálculo.
+- O detalhe recalcula a cada leitura a partir dos parâmetros guardados (`ParametrosJson`). Se as fórmulas mudarem, a `VersaoCalculo` precisa subir e o cálculo antigo ser mantido por versão.
 - Troca e recuperação de senha, confirmação de e-mail e refresh token (ver `SEGURANCA.md`).
-- Paginação nas listagens.
+- Paginação nas listagens (usuários e todas as simulações, para Admin).
 - Perfil lido do token (até 2 h de defasagem após mudança de perfil).
 - Rate limit em memória por instância e dependência de `ForwardedHeaders` atrás de proxy.

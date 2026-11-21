@@ -36,3 +36,39 @@ Revisão pelo OWASP API Security Top 10 (2023). Cada linha tem o achado, a corre
 ## Como configurar com segurança
 
 Ver o README (User Secrets, variáveis de ambiente, `Admin:Email` e `Admin:Senha`). Nunca commitar `appsettings.json`, `appsettings.Development.json` nem segredos.
+
+# Atualização da etapa 2
+
+## Camadas de proteção (resumo)
+
+| Camada | O que faz |
+|---|---|
+| Senha | Hash BCrypt; política de 8 a 72 bytes com maiúscula, minúscula, número e caractere especial; login com hash falso quando o e-mail não existe (tempo de resposta parecido) |
+| Sessão (JWT) | Token de 2 horas, chave de pelo menos 32 bytes (falha na inicialização), issuer e audience validados, `ClockSkew` de 30 segundos; 401 do JWT sem corpo |
+| Perfis | Admin e Usuario; policy `SomenteAdmin` no controller **e** verificação de dono no serviço; Usuario só vê o que é seu |
+| Limite de requisições | Por IP: login 5, rotas de cálculo anônimas 30 (compartilhadas) e geral 100 por minuto; resposta 429 no envelope com `Retry-After` |
+| Corpo da requisição | Máximo de 32 KB (413) |
+| Validação | Servidor valida tudo, com limites de faixa em cada campo (valores, prazos, taxas, custos, aportes, perfil); o front repete as regras só para ajudar o usuário |
+| Erros | Middleware global: exceção inesperada vira 500 genérico; stack trace e mensagem interna só no log, com `traceId` |
+| Rede e navegador | CORS por configuração, HTTPS e HSTS fora de Development, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, sem cabeçalho `Server`; Swagger só em Development |
+| Dados pessoais (LGPD) | O perfil financeiro só é acessível pelo próprio dono (nenhuma rota recebe Id de usuário), é apagado junto com a conta (cascata) e **nunca vai para log** (teste automatizado captura todos os logs, inclusive de erro 500). O usuário pode apagar o perfil a qualquer momento |
+| Concorrência | O limite de 5 simulações salvas é aplicado em transação com trava da linha do usuário (PostgreSQL), à prova de requisições simultâneas |
+| Exportação | O CSV neutraliza células de texto que começam com `=`, `+`, `-` ou `@` |
+| Dependências | API sem pacotes vulneráveis (`Microsoft.OpenApi` fixado em 2.13.1); front com `npm audit` limpo (zod 4) |
+
+## Novos riscos aceitos da etapa 2
+
+1. **Rotas anônimas de cálculo** (comparar, reversa, amortização extra) fazem trabalho de CPU sem login. Mitigado pelo limite de 30 requisições por minuto por IP e pelo limite de tamanho do corpo; atrás de proxy é preciso configurar `ForwardedHeaders` (ver risco 3 acima).
+2. **Excluir simulação de outro usuário devolve 403**, e não 404, como pedido; isso revela que o Id existe. Informação sem valor sensível (um número sequencial).
+3. **Comparar salvas distingue 403 (de outro usuário) de 404 (inexistente)**, pelo mesmo motivo.
+4. **O limite de 5 está duplicado no front** (`LIMITE_SIMULACOES_SALVAS`) só para o contador e o botão "Tentar salvar de novo"; a decisão é sempre da API (409).
+
+## Revisões de segurança da etapa 2
+
+Foram feitas com o skill de revisão de segurança sobre o diff da branch, em três pontos:
+
+- **Bloco 1** (comparação, perfil, custos, reversa e front de marco 1): nenhum achado com confiança 8 ou mais.
+- **Bloco 2** (amortização extra, exclusão, limite e comparação de salvas, gráficos e exportação): nenhum achado com confiança 8 ou mais. Examinados: verificação de dono em excluir e comparar, SQL parametrizado na trava de linha, neutralização de fórmulas no CSV, parâmetros de URL só numéricos no front.
+- **Final** (diff completo da etapa 2): ver `PROGRESSO_ETAPA2.md`.
+
+Na etapa 1, uma revisão automática apontou o pré-sequestro do Admin inicial (promover uma conta existente); foi corrigido na hora e tem teste.

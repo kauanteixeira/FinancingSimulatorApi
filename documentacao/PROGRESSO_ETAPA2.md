@@ -28,8 +28,8 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 - [x] Fase 5: front, marco 1 (commits `db6cd9c`, `c6e3501`, `e77744b`, `5a1985f`, `76bda4f`)
 - [x] Fase 6: E, amortização extra (commit `dba81b3`)
 - [x] Fase 7: F, excluir, limite de 5 e comparar salvas (commit `4c0058d`)
-- [x] Fase 8: front, marco 2 (gráficos e exportação, G)
-- [ ] Fase 9: documentação para a banca
+- [x] Fase 8: front, marco 2 (gráficos e exportação, G) (commits `3bd0e39`, `d047d46`)
+- [x] Fase 9: documentação para a banca
 - [ ] Fase 10: verificação final
 
 ## Registro por fase
@@ -76,3 +76,10 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 - `npm run typecheck`, `npm run build` (sem avisos), `scripts/verificar-schemas.mts` e `scripts/verificar-exportacao.mts` verdes; o servidor de desenvolvimento compila as páginas novas sem erro.
 - `scripts/smoke.sh` atualizado com as rotas das Fases 6 e 7 (amortização extra, comparar salvas, excluir, limite de 5 e concorrência): **63 ok, 0 falhas** contra o PostgreSQL de teste.
 - Revisão de segurança do Bloco 2: ver o registro na seção da Fase 10.
+
+### Fase 9
+
+- Documentos escritos: `README.md`, `FUNCIONALIDADES.md`, `ARQUITETURA.md`, `BANCO_DE_DADOS.md`, `TECNOLOGIAS.md`, `RELATORIO_TESTES.md`, `ROTEIRO_APRESENTACAO.md`; atualizados `CONTRATO_API.md`, `SEGURANCA.md`, `ROADMAP.md`, `DECISOES.md`, `DEPENDENCIAS.md`.
+- Os 5 diagramas Mermaid (camadas, Strategy, duas sequências e o ER) foram validados com o parser oficial do Mermaid, num diretório temporário fora do projeto.
+- Todos os exemplos numéricos de `FUNCIONALIDADES.md` e do roteiro foram calculados chamando a API real.
+- Ajuste achado ao coletar os exemplos: no aporte mensal com redução de parcela o saldo pode zerar antes do prazo; o texto da tela de amortização extra e a documentação foram corrigidos para explicar isso.
