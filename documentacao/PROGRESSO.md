@@ -4,8 +4,8 @@ Branch: `refactor/organizacao-seguranca` (tag base: `baseline-antes-refatoracao`
 
 ## Estado
 
-- Fase atual: 5
-- Concluídas: 0, 1, 2, 3, 4
+- Fase atual: 6
+- Concluídas: 0, 1, 2, 3, 4, 5
 
 ## Fases
 
@@ -14,7 +14,7 @@ Branch: `refactor/organizacao-seguranca` (tag base: `baseline-antes-refatoracao`
 - [x] 2 Rede de segurança (testes)
 - [x] 3 Organização, nomes e tipos
 - [x] 4 Erros e padronização
-- [ ] 5 Banco de dados
+- [x] 5 Banco de dados
 - [ ] 6 Perfis e permissões
 - [ ] 7 Segurança da API
 - [ ] 8 Dependências
@@ -51,3 +51,9 @@ Ver `DECISOES.md`.
 - 49 testes verdes (`ErrosEValidacaoTests` cobre envelope, limites, 409, 404, 500 sem vazamento, 401 sem corpo, Swagger só em Development).
 - `ApiTests` mantém só observações que viram Assert nas Fases 6 (permissões, role no token) e 7 (rate limit).
 - Falta de logging de login (sem e-mail no log): entra na reescrita do `LoginService` da Fase 6.
+
+## Notas da Fase 5
+
+- Migration `AjustaTiposEIndiceUnicoDeEmail` validada em `finanvision_teste` (up, guarda de duplicados, up de novo). `has-pending-model-changes`: sem mudanças.
+- `AsNoTracking` nas leituras (usuários, histórico, detalhes, login).
+- Banco `finanvision_teste` existe no PostgreSQL local (criado por esta refatoração). Credenciais lidas em tempo de execução de `appsettings.json` por script fora do repositório, nunca impressas.
