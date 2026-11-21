@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SimuladorFinanciamentoApi.DTOs
+namespace SimuladorFinanciamentoApi.DTOs.Requests
 {
-    public class CriarUsuarioDto
+    public class CriarUsuarioRequestDto
     {
         [Required]
         [StringLength(100, MinimumLength = 3)]

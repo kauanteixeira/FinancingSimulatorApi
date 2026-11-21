@@ -1,4 +1,4 @@
-namespace SimuladorFinanciamentoApi.DTOs
+namespace SimuladorFinanciamentoApi.DTOs.Responses
 {
     public class ApiResponseDto<T>
     {

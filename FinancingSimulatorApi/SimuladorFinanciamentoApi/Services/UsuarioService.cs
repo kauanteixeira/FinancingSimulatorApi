@@ -1,12 +1,12 @@
-using BCrypt.Net;
 using Microsoft.EntityFrameworkCore;
 using SimuladorFinanciamentoApi.Data;
-using SimuladorFinanciamentoApi.DTOs;
-using SimuladorFinanciamentoApi.Models;
+using SimuladorFinanciamentoApi.Domain;
+using SimuladorFinanciamentoApi.DTOs.Requests;
+using SimuladorFinanciamentoApi.DTOs.Responses;
 
 namespace SimuladorFinanciamentoApi.Services
 {
-    public class UsuarioService
+    public class UsuarioService : IUsuarioService
     {
         private readonly AppDbContext _context;
         public UsuarioService(AppDbContext context)
@@ -14,12 +14,8 @@ namespace SimuladorFinanciamentoApi.Services
             _context = context;
         }
 
-        public async Task<UsuarioResponseDto> CriarUsuario(CriarUsuarioDto dto)
+        public async Task<UsuarioResponseDto> CriarUsuarioAsync(CriarUsuarioRequestDto dto)
         {
-            // var userExists = _context.Usuarios.Any(x => x.Email == dto.Email);
-            // if(userExists)
-            //     return //Erro
-
             var senhaHash = BCrypt.Net.BCrypt.HashPassword(dto.Senha);
             var usuario = new Usuario
             {
@@ -39,7 +35,7 @@ namespace SimuladorFinanciamentoApi.Services
             };
         }
 
-        public async Task<List<UsuarioResponseDto>> ListarUsuarios()
+        public async Task<List<UsuarioResponseDto>> ListarUsuariosAsync()
         {
             return await _context.Usuarios
                 .Select(u => new UsuarioResponseDto
@@ -51,7 +47,7 @@ namespace SimuladorFinanciamentoApi.Services
                 .ToListAsync();
         }
 
-        public async Task<UsuarioResponseDto?> ObterUsuarioPorId(int id)
+        public async Task<UsuarioResponseDto?> ObterUsuarioPorIdAsync(int id)
         {
             var usuario = await _context.Usuarios.FindAsync(id);
             if (usuario == null)
@@ -67,7 +63,7 @@ namespace SimuladorFinanciamentoApi.Services
             };   
         }
 
-        public async Task<UsuarioResponseDto?> AtualizarUsuario(int id, AtualizarUsuarioDto dto)
+        public async Task<UsuarioResponseDto?> AtualizarUsuarioAsync(int id, AtualizarUsuarioRequestDto dto)
         {
             var usuario = await _context.Usuarios.FindAsync(id);
             if(usuario == null)
@@ -88,7 +84,7 @@ namespace SimuladorFinanciamentoApi.Services
             };
         }
 
-        public async Task<bool> DeletarUsuario(int id)
+        public async Task<bool> DeletarUsuarioAsync(int id)
         {
             var usuario = await _context.Usuarios.FindAsync(id);
             if (usuario == null)

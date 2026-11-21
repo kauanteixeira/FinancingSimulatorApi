@@ -1,5 +1,6 @@
 using SimuladorFinanciamentoApi.Services;
-using SimuladorFinanciamentoApi.DTOs;
+using SimuladorFinanciamentoApi.DTOs.Requests;
+using SimuladorFinanciamentoApi.DTOs.Responses;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 
@@ -10,19 +11,19 @@ namespace SimuladorFinanciamentoApi.Controllers
     [Route("api/[controller]")]
     public class UsuariosController : ControllerBase
     {
-        private readonly UsuarioService _usuarioService;
-        public UsuariosController(UsuarioService usuarioService)
+        private readonly IUsuarioService _usuarioService;
+        public UsuariosController(IUsuarioService usuarioService)
         {
             _usuarioService = usuarioService;
         }
 
         [AllowAnonymous]
         [HttpPost]
-        public async Task<IActionResult> CriarUsuario(CriarUsuarioDto dto)
+        public async Task<IActionResult> CriarUsuario(CriarUsuarioRequestDto dto)
         {
             try
             {
-                var usuarioCriado = await _usuarioService.CriarUsuario(dto);
+                var usuarioCriado = await _usuarioService.CriarUsuarioAsync(dto);
                 return Ok(ApiResponseDto<UsuarioResponseDto>.Ok(usuarioCriado, "Usuário criado com sucesso."));
             }
             catch (Exception ex)
@@ -34,14 +35,14 @@ namespace SimuladorFinanciamentoApi.Controllers
         [HttpGet]
         public async Task<IActionResult> ListarUsuarios()
         {
-            var usuarios = await _usuarioService.ListarUsuarios();
+            var usuarios = await _usuarioService.ListarUsuariosAsync();
             return Ok(ApiResponseDto<List<UsuarioResponseDto>>.Ok(usuarios, "Usuários listados com sucesso."));
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> ObterUsuarioPorId(int id)
         {
-            var usuario = await _usuarioService.ObterUsuarioPorId(id);
+            var usuario = await _usuarioService.ObterUsuarioPorIdAsync(id);
             if (usuario == null)
             {
                 return NotFound(ApiResponseDto<object>.Fail("Usuário não encontrado."));
@@ -50,11 +51,11 @@ namespace SimuladorFinanciamentoApi.Controllers
         }
 
         [HttpPut("{id}")]
-        public async Task<IActionResult> AtualizarUsuario(int id, AtualizarUsuarioDto dto)
+        public async Task<IActionResult> AtualizarUsuario(int id, AtualizarUsuarioRequestDto dto)
         {
             try
             {
-                var usuarioAtualizado = await _usuarioService.AtualizarUsuario(id, dto);
+                var usuarioAtualizado = await _usuarioService.AtualizarUsuarioAsync(id, dto);
                 if (usuarioAtualizado == null)
                 {
                     return NotFound(ApiResponseDto<object>.Fail("Usuário não encontrado."));
@@ -70,7 +71,7 @@ namespace SimuladorFinanciamentoApi.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeletarUsuario(int id)
         {
-            var removido = await _usuarioService.DeletarUsuario(id);
+            var removido = await _usuarioService.DeletarUsuarioAsync(id);
             if (!removido)
             {
                 return NotFound(ApiResponseDto<object>.Fail("Usuário não encontrado."));

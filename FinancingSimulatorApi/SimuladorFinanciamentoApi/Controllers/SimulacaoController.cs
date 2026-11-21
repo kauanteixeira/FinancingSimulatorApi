@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using SimuladorFinanciamentoApi.DTOs;
+using SimuladorFinanciamentoApi.DTOs.Requests;
+using SimuladorFinanciamentoApi.DTOs.Responses;
+using SimuladorFinanciamentoApi.Extensions;
 using SimuladorFinanciamentoApi.Services;
-using System.Security.Claims;
 
 namespace SimuladorFinanciamentoApi.Controllers
 {
@@ -10,19 +11,21 @@ namespace SimuladorFinanciamentoApi.Controllers
     [Route("api/[controller]")]
     public class SimulacaoController : ControllerBase
     {
-        private readonly SimuladorService _simuladorService;
-        private readonly SimulacaoService _simulacaoService;
-        public SimulacaoController(SimuladorService simuladorService, SimulacaoService simulacaoService)
+        private readonly ISimuladorService _simuladorService;
+        private readonly ISimulacaoService _simulacaoService;
+
+        public SimulacaoController(ISimuladorService simuladorService, ISimulacaoService simulacaoService)
         {
             _simuladorService = simuladorService;
             _simulacaoService = simulacaoService;
         }
+
         [HttpPost]
         public IActionResult Simular(SimulacaoRequestDto request)
         {
             try
             {
-                var resultado = _simuladorService.SimularFinanciamento(request);    
+                var resultado = _simuladorService.SimularFinanciamento(request);
                 return Ok(ApiResponseDto<SimulacaoResponseDto>.Ok(resultado, "Simulação realizada com sucesso."));
             }
             catch (ArgumentException ex)
@@ -35,22 +38,12 @@ namespace SimuladorFinanciamentoApi.Controllers
         [HttpPost("salvar")]
         public async Task<IActionResult> SimularESalvar(SimulacaoRequestDto request)
         {
+            if (!User.TryObterUsuarioId(out var usuarioId))
+                return Unauthorized(ApiResponseDto<object>.Fail("Usuário não autenticado."));
+
             try
             {
-                var usuarioIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-                if (usuarioIdClaim == null)
-                {
-                    return Unauthorized(ApiResponseDto<object>.Fail("Usuário não autenticado."));
-                }
-
-                var usuarioId = int.Parse(usuarioIdClaim);
-
-                var resultado = await _simulacaoService.SimularESalvar(
-                    request,
-                    usuarioId
-                );
-
+                var resultado = await _simulacaoService.SimularESalvarAsync(request, usuarioId);
                 return Ok(ApiResponseDto<SimulacaoResponseDto>.Ok(resultado, "Simulação realizada e salva com sucesso."));
             }
             catch (ArgumentException ex)
@@ -63,63 +56,32 @@ namespace SimuladorFinanciamentoApi.Controllers
         [HttpGet("historico")]
         public async Task<IActionResult> ListarHistorico()
         {
-            var usuarioIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (usuarioIdClaim == null)
-            {
+            if (!User.TryObterUsuarioId(out var usuarioId))
                 return Unauthorized(ApiResponseDto<object>.Fail("Usuário não autenticado."));
-            }
 
-            var usuarioId = int.Parse(usuarioIdClaim);
-
-            var historico = await _simulacaoService.ObterHistoricoSimulacoes(usuarioId);
-            return Ok(ApiResponseDto<List<SimulacaoHistoricoDto>>.Ok(historico, "Histórico de simulações obtido com sucesso."));
+            var historico = await _simulacaoService.ObterHistoricoAsync(usuarioId);
+            return Ok(ApiResponseDto<List<SimulacaoHistoricoResponseDto>>.Ok(historico, "Histórico de simulações obtido com sucesso."));
         }
 
         [Authorize]
         [HttpGet("{id}")]
         public async Task<IActionResult> BuscarSimulacao(int id)
         {
+            if (!User.TryObterUsuarioId(out var usuarioId))
+                return Unauthorized(ApiResponseDto<object>.Fail("Usuário não autenticado."));
+
             try
             {
-                var usuarioIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-                if (usuarioIdClaim == null)
-                {
-                    return Unauthorized(ApiResponseDto<object>.Fail("Usuário não autenticado."));
-                }
-
-                var usuarioId = int.Parse(usuarioIdClaim);
-
-                var detalhes = await _simulacaoService.ObterDetalhesSimulacao(id, usuarioId);
+                var detalhes = await _simulacaoService.ObterDetalhesAsync(id, usuarioId);
                 if (detalhes == null)
-                {
                     return NotFound(ApiResponseDto<object>.Fail("Simulação não encontrada."));
-                }
 
                 return Ok(ApiResponseDto<SimulacaoResponseDto>.Ok(detalhes, "Detalhes da simulação obtidos com sucesso."));
-            } 
+            }
             catch (ArgumentException ex)
             {
                 return BadRequest(ApiResponseDto<object>.Fail(ex.Message));
             }
-        }
-
-         private int? ObterUsuarioId()
-        {
-            var usuarioIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (usuarioIdClaim == null)
-            {
-                return null;
-            }
-
-            if (!int.TryParse(usuarioIdClaim, out var usuarioId))
-            {
-                return null;
-            }
-
-            return usuarioId;
         }
     }
 }

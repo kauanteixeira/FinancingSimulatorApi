@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using SimuladorFinanciamentoApi.Models;
+using SimuladorFinanciamentoApi.Domain;
 
 namespace SimuladorFinanciamentoApi.Data
 {

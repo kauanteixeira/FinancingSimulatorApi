@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace SimuladorFinanciamentoApi.DTOs
+namespace SimuladorFinanciamentoApi.DTOs.Requests
 {
-    public class LoginUsuarioDto
+    public class LoginRequestDto
     {
         [Required]
         [EmailAddress]

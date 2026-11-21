@@ -1,6 +1,6 @@
-using SimuladorFinanciamentoApi.Models;
+using SimuladorFinanciamentoApi.Domain;
 
-namespace SimuladorFinanciamentoApi.DTOs
+namespace SimuladorFinanciamentoApi.DTOs.Responses
 {
     public class SimulacaoResponseDto
     {

@@ -22,3 +22,4 @@ package-backup.json
 
 # Pastas
 docs/
+*.lscache

@@ -1,29 +1,26 @@
 using Microsoft.EntityFrameworkCore;
 using SimuladorFinanciamentoApi.Data;
-using SimuladorFinanciamentoApi.DTOs;
-using SimuladorFinanciamentoApi.Models;
+using SimuladorFinanciamentoApi.Domain;
+using SimuladorFinanciamentoApi.DTOs.Requests;
 
 namespace SimuladorFinanciamentoApi.Services
 {
-    public class LoginService
+    public class LoginService : ILoginService
     {
         private readonly AppDbContext _context;
+
         public LoginService(AppDbContext context)
         {
             _context = context;
         }
 
-        public async Task<Usuario?> Login(LoginUsuarioDto dto)
+        public async Task<Usuario?> AutenticarAsync(LoginRequestDto dto)
         {
             var usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.Email == dto.Email);
-            if (usuario == null) 
+            if (usuario == null)
                 return null;
 
-            bool senhaValida = BCrypt.Net.BCrypt.Verify(dto.Senha, usuario.SenhaHash);
-            if (!senhaValida)
-                return null;
-
-            return usuario;
+            return BCrypt.Net.BCrypt.Verify(dto.Senha, usuario.SenhaHash) ? usuario : null;
         }
     }
 }

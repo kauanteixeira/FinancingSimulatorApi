@@ -2,12 +2,13 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
-using SimuladorFinanciamentoApi.Models;
+using SimuladorFinanciamentoApi.Domain;
 
 namespace SimuladorFinanciamentoApi.Services
 {
-    public class TokenService
+    public class TokenService : ITokenService
     {
+        private const int DuracaoTokenHoras = 2;
         private readonly IConfiguration _configuration;
 
         public TokenService(IConfiguration configuration)
@@ -31,7 +32,7 @@ namespace SimuladorFinanciamentoApi.Services
                 issuer: _configuration["Jwt:Issuer"],
                 audience: _configuration["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddHours(2),
+                expires: DateTime.UtcNow.AddHours(DuracaoTokenHoras),
                 signingCredentials: credentials
             );
 

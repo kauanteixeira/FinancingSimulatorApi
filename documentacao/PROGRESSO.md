@@ -4,15 +4,15 @@ Branch: `refactor/organizacao-seguranca` (tag base: `baseline-antes-refatoracao`
 
 ## Estado
 
-- Fase atual: 3
-- Concluídas: 0, 1, 2
+- Fase atual: 4
+- Concluídas: 0, 1, 2, 3
 
 ## Fases
 
 - [x] 0 Preparação
 - [x] 1 Mapeamento
 - [x] 2 Rede de segurança (testes)
-- [ ] 3 Organização, nomes e tipos
+- [x] 3 Organização, nomes e tipos
 - [ ] 4 Erros e padronização
 - [ ] 5 Banco de dados
 - [ ] 6 Perfis e permissões
@@ -37,3 +37,11 @@ Ver `DECISOES.md`.
 - 20 testes (19 verdes, 1 `Skip` ate a Fase 3: taxa 15% a.m. por 420 meses perde precisao com double/decimal).
 - Os testes `ApiTests` ainda usam `WriteLine` (comportamento atual). Cada fase seguinte troca por `Assert` do comportamento correto.
 - Aviso MSB3277 (conflito EF Relational 10.0.4 x 10.0.8) no projeto de testes: tratar na Fase 8.
+
+## Notas da Fase 3
+
+- 27 testes verdes. `has-pending-model-changes`: sem mudanças (achado 8 resolvido ao trocar `Simulacao.TaxaJuros` para `decimal`).
+- Um único `.sln` em `FinancingSimulatorApi/`; `.lscache` removido e ignorado.
+- Calculadores `SacCalculator`/`PriceCalculator` (Strategy) substituem `SacService`/`PriceService`.
+- Limites de valor (1 a 100.000.000 etc.) ficam para a Fase 4; constantes já em `Configuration/LimitesSimulacao`.
+- Tem de verificar na Fase 4: controllers ainda usam `catch (ArgumentException)`.

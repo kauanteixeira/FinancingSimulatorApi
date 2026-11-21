@@ -1,6 +1,6 @@
-namespace SimuladorFinanciamentoApi.DTOs
+namespace SimuladorFinanciamentoApi.DTOs.Responses
 {
-    public class SimulacaoHistoricoDto
+    public class SimulacaoHistoricoResponseDto
     {
         public int Id { get; set; }
 
@@ -8,7 +8,7 @@ namespace SimuladorFinanciamentoApi.DTOs
         public decimal ValorEntrada { get; set; }
 
         public int PrazoMeses { get; set; }
-        public double TaxaJuros { get; set; }
+        public decimal TaxaJuros { get; set; }
 
         public string SistemaAmortizacao { get; set; } = string.Empty;
 

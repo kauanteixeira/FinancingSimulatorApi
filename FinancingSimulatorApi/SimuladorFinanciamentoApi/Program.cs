@@ -1,9 +1,6 @@
-using SimuladorFinanciamentoApi.Services;
+using SimuladorFinanciamentoApi.Configuration;
 using Microsoft.EntityFrameworkCore;
 using SimuladorFinanciamentoApi.Data;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,13 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 // Dependency Injection
-builder.Services.AddScoped<SimuladorService>();
-builder.Services.AddScoped<SimulacaoService>();
-builder.Services.AddScoped<SacService>();
-builder.Services.AddScoped<UsuarioService>();
-builder.Services.AddScoped<PriceService>();
-builder.Services.AddScoped<LoginService>();
-builder.Services.AddScoped<TokenService>();
+builder.Services.AddServicosDaAplicacao();
 
 //DbContext
 builder.Services.AddDbContext<AppDbContext> (options =>
@@ -29,24 +20,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 // Configuração do JWT
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
-        };
-    });
-
-builder.Services.AddAuthorization();
+builder.Services.AddAutenticacaoJwt(builder.Configuration);
 
 // Configuração do CORS
 builder.Services.AddCors(options =>
