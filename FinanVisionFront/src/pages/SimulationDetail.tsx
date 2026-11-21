@@ -1,6 +1,10 @@
 import { Link } from "wouter";
 import { ArrowLeft, FileText, Home as HomeIcon } from "lucide-react";
 import { useSimulacao } from "@/hooks/useApi";
+import { useImpressao } from "@/hooks/useImpressao";
+import { AcoesExportacao } from "@/components/AcoesExportacao";
+import { GraficosSimulacao } from "@/components/charts/GraficosSimulacao";
+import { baixarCsv, linhasCronograma, nomeArquivo } from "@/lib/exportar";
 import { useTitle } from "@/hooks/useTitle";
 import { ResultadoSimulacao } from "@/components/ResultadoSimulacao";
 import { EsqueletoResultado, EstadoErro } from "@/components/estados";
@@ -11,6 +15,7 @@ import { ApiError } from "@/services/api";
 export function SimulationDetail({ id }: { id: string }) {
   useTitle("Detalhes da simulação");
   const simulacao = useSimulacao(id);
+  const { imprimindo, imprimir } = useImpressao();
   const naoEncontrada = simulacao.error instanceof ApiError && simulacao.error.status === 404;
 
   return (
@@ -25,7 +30,12 @@ export function SimulationDetail({ id }: { id: string }) {
         titulo="Detalhes do financiamento"
         descricao="Resultado recalculado com base na simulação salva."
         icone={<FileText className="h-6 w-6" />}
-        acoes={<Link href="/"><Button size="sm"><HomeIcon className="h-4 w-4" /> Nova simulação</Button></Link>}
+        acoes={
+          <>
+            {simulacao.data && <AcoesExportacao onCsv={() => baixarCsv(nomeArquivo(`simulacao-${id}`), linhasCronograma(simulacao.data.parcelas))} onImprimir={imprimir} />}
+            <Link href="/"><Button size="sm"><HomeIcon className="h-4 w-4" /> Nova simulação</Button></Link>
+          </>
+        }
       />
 
       {simulacao.isLoading && <EsqueletoResultado />}
@@ -35,7 +45,15 @@ export function SimulationDetail({ id }: { id: string }) {
           aoTentarNovamente={naoEncontrada ? undefined : () => simulacao.refetch()}
         />
       )}
-      {simulacao.data && <ResultadoSimulacao resultado={simulacao.data} />}
+      {simulacao.data && (
+        <div className="space-y-10">
+          <ResultadoSimulacao resultado={simulacao.data} semPaginacao={imprimindo} />
+          <section className="space-y-3" aria-label="Gráficos">
+            <h3 className="text-lg font-semibold text-navy dark:text-foreground">Gráficos</h3>
+            <GraficosSimulacao parcelas={simulacao.data.parcelas} />
+          </section>
+        </div>
+      )}
     </div>
   );
 }

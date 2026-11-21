@@ -5,7 +5,7 @@ import { formatCurrency, formatNumber } from "@/lib/utils";
 import type { SimulacaoResponse } from "@/types/api";
 
 /** Cartões de resumo e cronograma de uma simulação. Com custos, mostra parcela real, CET e custo total da operação. */
-export function ResultadoSimulacao({ resultado }: { resultado: SimulacaoResponse }) {
+export function ResultadoSimulacao({ resultado, semPaginacao = false }: { resultado: SimulacaoResponse; semPaginacao?: boolean }) {
   const { parcelas, custos } = resultado;
   const primeira = parcelas[0];
   const ultima = parcelas[parcelas.length - 1];
@@ -47,7 +47,7 @@ export function ResultadoSimulacao({ resultado }: { resultado: SimulacaoResponse
 
       <section className="space-y-3" aria-label="Cronograma de pagamento">
         <h3 className="text-lg font-semibold text-navy dark:text-foreground">Cronograma de pagamento</h3>
-        <ParcelasTable parcelas={parcelas} />
+        <ParcelasTable parcelas={parcelas} semPaginacao={semPaginacao} />
       </section>
     </div>
   );

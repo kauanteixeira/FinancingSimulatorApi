@@ -23,8 +23,8 @@ export function SaldoComAportesChart({ original, comAportes }: { original: Parce
             <YAxis tickFormatter={eixoReais} width={76} tick={tickEixo} />
             <Tooltip formatter={tooltipReais} labelFormatter={(m) => (m === 0 ? "Início" : `Fim do mês ${m}`)} contentStyle={estiloTooltip} />
             <Legend verticalAlign="top" height={32} />
-            <Line type="monotone" dataKey="Original" name="Saldo original" stroke={COR.price} strokeWidth={2.5} strokeDasharray="6 3" dot={false} />
-            <Line type="monotone" dataKey="Com aportes" name="Saldo com aportes" stroke={COR.sac} strokeWidth={2.5} dot={false} />
+            <Line type="monotone" dataKey="Original" name="Saldo original" stroke={COR.price} strokeWidth={2.5} strokeDasharray="6 3" dot={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="Com aportes" name="Saldo com aportes" stroke={COR.sac} strokeWidth={2.5} dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

@@ -5,6 +5,9 @@ import { useSearch } from "wouter";
 import { toast } from "sonner";
 import { Loader2, PiggyBank } from "lucide-react";
 import { useAmortizacaoExtra } from "@/hooks/useApi";
+import { useImpressao } from "@/hooks/useImpressao";
+import { AcoesExportacao } from "@/components/AcoesExportacao";
+import { baixarCsv, linhasCronogramaComAportes, nomeArquivo } from "@/lib/exportar";
 import { useTitle } from "@/hooks/useTitle";
 import { CamposFinanciamento } from "@/components/CamposFinanciamento";
 import { CurrencyInput, IntegerInput } from "@/components/inputs";
@@ -42,6 +45,7 @@ export function AmortizacaoExtra() {
   useTitle("Amortização extra");
   const busca = useSearch();
   const calcular = useAmortizacaoExtra();
+  const { imprimir } = useImpressao();
   const inicial = useMemo(() => valoresDaUrl(busca), [busca]);
 
   const form = useForm<AmortizacaoExtraValores>({
@@ -58,7 +62,9 @@ export function AmortizacaoExtra() {
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-5xl">
-      <PageHeader titulo="Amortização extra" descricao="Veja quanto você economiza em juros se pagar a mais, todo mês ou uma vez só." icone={<PiggyBank className="h-6 w-6" />} />
+      <PageHeader titulo="Amortização extra" descricao="Veja quanto você economiza em juros se pagar a mais, todo mês ou uma vez só." icone={<PiggyBank className="h-6 w-6" />}
+        acoes={calcular.data && <AcoesExportacao onCsv={() => baixarCsv(nomeArquivo("amortizacao-extra"), linhasCronogramaComAportes(calcular.data!.comAportes.parcelas))} onImprimir={imprimir} />}
+      />
 
       <Card className="shadow-md mb-10 no-print">
         <CardHeader>

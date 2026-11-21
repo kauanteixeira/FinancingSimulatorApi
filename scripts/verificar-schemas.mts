@@ -1,7 +1,7 @@
 // Verifica as regras de validação dos formulários do front (mesmos limites da API), sem framework de teste.
 // Uso (a partir da raiz): node --experimental-strip-types scripts/verificar-schemas.mts
 import assert from "node:assert/strict";
-import { criarSchemaFinanciamento } from "../FinanVisionFront/src/lib/simulacao.ts";
+import { criarSchemaAmortizacaoExtra, criarSchemaFinanciamento } from "../FinanVisionFront/src/lib/simulacao.ts";
 import { perfilSchema } from "../FinanVisionFront/src/lib/perfil.ts";
 
 const mensagens = (r: { success: boolean; error?: { issues: { path: PropertyKey[]; message: string }[] } }) =>
@@ -26,5 +26,15 @@ assert.ok(mensagens(perfilSchema.safeParse({ ...perfil, avaliarObjetivo: true })
 assert.deepEqual(mensagens(perfilSchema.safeParse({ ...perfil, avaliarObjetivo: true, objValorImovel: 300000, objValorEntrada: 60000, objTaxaJuros: 1, objPrazoMeses: 360 })), []);
 assert.ok(mensagens(perfilSchema.safeParse({ ...perfil, tempoServicoMeses: 601 })).some((m) => m.startsWith("tempoServicoMeses")));
 assert.ok(mensagens(perfilSchema.safeParse({ ...perfil, rendaBruta: 10_000_001 })).some((m) => m.startsWith("rendaBruta")));
+
+const extra = criarSchemaAmortizacaoExtra();
+const baseExtra = { ...base, aporteTipo: "Mensal", aporteEfeito: "ReduzirPrazo", aporteValor: 500, aporteMes: 1 };
+assert.deepEqual(mensagens(extra.safeParse(baseExtra)), []);
+assert.ok(mensagens(extra.safeParse({ ...baseExtra, aporteValor: 0 })).some((m) => m.startsWith("aporteValor")));
+assert.ok(mensagens(extra.safeParse({ ...baseExtra, aporteValor: 300001 })).some((m) => m.startsWith("aporteValor")));
+assert.ok(mensagens(extra.safeParse({ ...baseExtra, aporteMes: 361 })).some((m) => m.startsWith("aporteMes")));
+assert.ok(mensagens(extra.safeParse({ ...baseExtra, aporteMes: 0 })).some((m) => m.startsWith("aporteMes")));
+assert.ok(mensagens(extra.safeParse({ ...baseExtra, aporteTipo: "Semanal" })).some((m) => m.startsWith("aporteTipo")));
+assert.deepEqual(mensagens(extra.safeParse({ ...baseExtra, aporteMes: 360, aporteTipo: "Unica", aporteEfeito: "ReduzirParcela" })), []);
 
 console.log("Schemas do front: todas as verificações passaram.");

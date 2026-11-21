@@ -27,8 +27,8 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 - [x] Fase 4: D, simulação reversa (commit `aefa3db`)
 - [x] Fase 5: front, marco 1 (commits `db6cd9c`, `c6e3501`, `e77744b`, `5a1985f`, `76bda4f`)
 - [x] Fase 6: E, amortização extra (commit `dba81b3`)
-- [x] Fase 7: F, excluir, limite de 5 e comparar salvas
-- [ ] Fase 8: front, marco 2 (gráficos e exportação, G)
+- [x] Fase 7: F, excluir, limite de 5 e comparar salvas (commit `4c0058d`)
+- [x] Fase 8: front, marco 2 (gráficos e exportação, G)
 - [ ] Fase 9: documentação para a banca
 - [ ] Fase 10: verificação final
 
@@ -70,3 +70,9 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 
 - Sem migration. 315 testes verdes (15 novos, incluindo 8 requisições simultâneas na quinta vaga: exatamente 1 salva).
 - A trava do PostgreSQL (transação com `SELECT ... FOR UPDATE` na linha do usuário) foi exercitada de verdade pelo `scripts/smoke.sh`: 12 requisições simultâneas contra as 3 vagas que restavam resultaram em exatamente 3 respostas 200 e 9 respostas 409, no banco de teste. O smoke inteiro: **63 ok, 0 falhas**, sem usuário descartável sobrando.
+
+### Fase 8
+
+- `npm run typecheck`, `npm run build` (sem avisos), `scripts/verificar-schemas.mts` e `scripts/verificar-exportacao.mts` verdes; o servidor de desenvolvimento compila as páginas novas sem erro.
+- `scripts/smoke.sh` atualizado com as rotas das Fases 6 e 7 (amortização extra, comparar salvas, excluir, limite de 5 e concorrência): **63 ok, 0 falhas** contra o PostgreSQL de teste.
+- Revisão de segurança do Bloco 2: ver o registro na seção da Fase 10.

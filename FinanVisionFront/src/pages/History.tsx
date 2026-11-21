@@ -3,6 +3,9 @@ import { Link } from "wouter";
 import { toast } from "sonner";
 import { Calculator, GitCompareArrows, LayoutGrid, Loader2 } from "lucide-react";
 import { useCompararSalvas, useExcluirSimulacao, useHistorico } from "@/hooks/useApi";
+import { useImpressao } from "@/hooks/useImpressao";
+import { AcoesExportacao } from "@/components/AcoesExportacao";
+import { baixarCsv, linhasComparacaoSalvas, nomeArquivo } from "@/lib/exportar";
 import { useAuth } from "@/context/AuthContext";
 import { useTitle } from "@/hooks/useTitle";
 import { HistoryCard } from "@/components/HistoryCard";
@@ -47,6 +50,7 @@ function Lista() {
   const [selecionadas, setSelecionadas] = useState<number[]>([]);
   const [paraExcluir, setParaExcluir] = useState<SimulacaoHistorico | null>(null);
   const [comparacao, setComparacao] = useState<ItemComparacaoSalva[] | null>(null);
+  const { imprimir } = useImpressao();
 
   if (historico.isLoading) {
     return (
@@ -126,7 +130,10 @@ function Lista() {
 
       {comparacao && (
         <section className="space-y-3 animate-in fade-in duration-300" aria-label="Comparação das simulações selecionadas">
-          <h2 className="text-lg font-semibold text-navy dark:text-foreground">Comparação das simulações selecionadas</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-navy dark:text-foreground">Comparação das simulações selecionadas</h2>
+            <AcoesExportacao onCsv={() => baixarCsv(nomeArquivo("comparacao-simulacoes"), linhasComparacaoSalvas(comparacao))} onImprimir={imprimir} />
+          </div>
           <ComparacaoSalvasTable itens={comparacao} />
         </section>
       )}

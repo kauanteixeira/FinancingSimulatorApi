@@ -22,8 +22,8 @@ export function ComparacaoChart({ sac, price }: { sac: Parcela[]; price: Parcela
               contentStyle={{ background: "hsl(var(--popover))", border: "1px solid hsl(var(--border))", borderRadius: 8, color: "hsl(var(--popover-foreground))" }}
             />
             <Legend verticalAlign="top" height={32} />
-            <Line type="monotone" dataKey="SAC" name="SAC (parcela decrescente)" stroke="hsl(var(--chart-sac))" strokeWidth={2.5} dot={false} />
-            <Line type="monotone" dataKey="Price" name="Price (parcela fixa)" stroke="hsl(var(--chart-price))" strokeWidth={2.5} strokeDasharray="6 3" dot={false} />
+            <Line type="monotone" dataKey="SAC" name="SAC (parcela decrescente)" stroke="hsl(var(--chart-sac))" strokeWidth={2.5} dot={false} isAnimationActive={false} />
+            <Line type="monotone" dataKey="Price" name="Price (parcela fixa)" stroke="hsl(var(--chart-price))" strokeWidth={2.5} strokeDasharray="6 3" dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

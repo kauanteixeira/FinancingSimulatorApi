@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { PrintHeader } from "@/components/PrintHeader";
 import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { ApiError } from "@/services/api";
 import { AuthProvider } from "@/context/AuthContext";
@@ -40,6 +41,7 @@ function Router() {
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-card focus:px-3 focus:py-2 focus:rounded-md focus:shadow-lg">Pular para o conteúdo</a>
       <Navbar />
       <main id="conteudo" className="flex-1">
+        <PrintHeader />
         <Suspense fallback={<LoadingSpinner />}>
           <Switch>
             <Route path="/" component={Home} />

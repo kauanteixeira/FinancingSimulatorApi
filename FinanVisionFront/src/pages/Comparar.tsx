@@ -1,6 +1,9 @@
 import { toast } from "sonner";
 import { GitCompareArrows, Info, Trophy } from "lucide-react";
 import { useComparar } from "@/hooks/useApi";
+import { useImpressao } from "@/hooks/useImpressao";
+import { AcoesExportacao } from "@/components/AcoesExportacao";
+import { baixarCsv, linhasComparacao, nomeArquivo } from "@/lib/exportar";
 import { useTitle } from "@/hooks/useTitle";
 import { FinanciamentoForm } from "@/components/FinanciamentoForm";
 import { ParcelasTable } from "@/components/ParcelasTable";
@@ -55,7 +58,7 @@ function Linha({ rotulo, valor, forte }: { rotulo: string; valor: string; forte?
   );
 }
 
-function Resultado({ dados }: { dados: ComparacaoResponse }) {
+function Resultado({ dados, imprimindo }: { dados: ComparacaoResponse; imprimindo: boolean }) {
   const { resumo } = dados;
   const diferenca = Math.abs(resumo.diferencaTotalPago);
   const maisCaro = resumo.diferencaTotalPago > 0 ? "Price" : "SAC";
@@ -87,14 +90,21 @@ function Resultado({ dados }: { dados: ComparacaoResponse }) {
 
       <section className="space-y-3" aria-label="Cronogramas">
         <h2 className="text-lg font-semibold text-navy dark:text-foreground">Cronogramas</h2>
-        <Tabs defaultValue="sac">
-          <TabsList>
-            <TabsTrigger value="sac">SAC</TabsTrigger>
-            <TabsTrigger value="price">Price</TabsTrigger>
-          </TabsList>
-          <TabsContent value="sac"><ParcelasTable parcelas={dados.sac.parcelas} /></TabsContent>
-          <TabsContent value="price"><ParcelasTable parcelas={dados.price.parcelas} /></TabsContent>
-        </Tabs>
+        {imprimindo ? (
+          <div className="space-y-6">
+            <div><h3 className="font-semibold mb-2">SAC</h3><ParcelasTable parcelas={dados.sac.parcelas} semPaginacao /></div>
+            <div><h3 className="font-semibold mb-2">Price</h3><ParcelasTable parcelas={dados.price.parcelas} semPaginacao /></div>
+          </div>
+        ) : (
+          <Tabs defaultValue="sac">
+            <TabsList>
+              <TabsTrigger value="sac">SAC</TabsTrigger>
+              <TabsTrigger value="price">Price</TabsTrigger>
+            </TabsList>
+            <TabsContent value="sac"><ParcelasTable parcelas={dados.sac.parcelas} /></TabsContent>
+            <TabsContent value="price"><ParcelasTable parcelas={dados.price.parcelas} /></TabsContent>
+          </Tabs>
+        )}
       </section>
     </div>
   );
@@ -103,6 +113,7 @@ function Resultado({ dados }: { dados: ComparacaoResponse }) {
 export function Comparar() {
   useTitle("Comparar SAC e Price");
   const comparar = useComparar();
+  const { imprimindo, imprimir } = useImpressao();
 
   return (
     <div className="container mx-auto px-4 py-10 max-w-5xl">
@@ -110,6 +121,12 @@ export function Comparar() {
         titulo="Comparar SAC e Price"
         descricao="Informe os dados uma vez e veja os dois sistemas lado a lado."
         icone={<GitCompareArrows className="h-6 w-6" />}
+        acoes={comparar.data && (
+          <AcoesExportacao
+            onCsv={() => baixarCsv(nomeArquivo("comparacao-sac-price"), linhasComparacao(comparar.data!.sac.parcelas, comparar.data!.price.parcelas))}
+            onImprimir={imprimir}
+          />
+        )}
       />
       <Card className="shadow-md mb-10 no-print">
         <CardContent className="pt-6">
@@ -122,7 +139,7 @@ export function Comparar() {
         </CardContent>
       </Card>
       {comparar.isPending && <EsqueletoResultado />}
-      {comparar.data && <Resultado dados={comparar.data} />}
+      {comparar.data && <Resultado dados={comparar.data} imprimindo={imprimindo} />}
     </div>
   );
 }
