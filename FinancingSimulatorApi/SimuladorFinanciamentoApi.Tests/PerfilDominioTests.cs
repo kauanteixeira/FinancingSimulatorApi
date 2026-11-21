@@ -270,5 +270,5 @@ public class PerfilDominioTests
 
     [Fact]
     public void TetoDoImovel_IgualAoLimiteDasSimulacoes() =>
-        Assert.Equal(decimal.Parse(SimuladorFinanciamentoApi.Configuration.LimitesSimulacao.ValorImovelMaximo), SimuladorReverso.ValorImovelTeto);
+        Assert.Equal(SimuladorReverso.ValorImovelTeto, decimal.Parse(SimuladorFinanciamentoApi.Configuration.LimitesSimulacao.ValorImovelMaximo));
 }

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using SimuladorFinanciamentoApi.Domain.Custos;
 
 namespace SimuladorFinanciamentoApi.Domain
 {
@@ -11,7 +12,8 @@ namespace SimuladorFinanciamentoApi.Domain
         decimal ValorEntrada,
         decimal TaxaJuros,
         int PrazoMeses,
-        string Sistema)
+        string Sistema,
+        CustosAdicionais? Custos = null)
     {
         private static readonly JsonSerializerOptions Opcoes = new(JsonSerializerDefaults.Web);
 

@@ -46,6 +46,8 @@ namespace SimuladorFinanciamentoApi.Domain.Calculo
                 Numero = numero,
                 SaldoDevedor = saldo,
                 SaldoAposPagamento = saldoApos,
+                SaldoAberturaExato = saldoExato,
+                ValorExato = jurosExatos + (saldoExato - proximoSaldoExato),
                 Juros = juros,
                 Amortizacao = amortizacao,
                 Valor = amortizacao + juros

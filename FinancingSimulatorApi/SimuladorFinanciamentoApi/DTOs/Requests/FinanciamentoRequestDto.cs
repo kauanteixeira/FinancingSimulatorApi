@@ -28,5 +28,8 @@ namespace SimuladorFinanciamentoApi.DTOs.Requests
         [Required(ErrorMessage = "O prazo do financiamento é obrigatório.")]
         [Range(LimitesSimulacao.PrazoMinimoMeses, LimitesSimulacao.PrazoMaximoMeses, ErrorMessage = "O prazo do financiamento deve estar entre 1 e 420 meses.")]
         public int PrazoFinanciamento { get; set; }
+
+        /// <summary>Custos adicionais opcionais. Sem este objeto, a resposta não traz custos e o comportamento é o de antes.</summary>
+        public CustosAdicionaisRequestDto? Custos { get; set; }
     }
 }

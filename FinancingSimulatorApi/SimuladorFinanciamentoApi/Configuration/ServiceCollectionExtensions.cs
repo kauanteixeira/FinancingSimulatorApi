@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using SimuladorFinanciamentoApi.Domain;
 using SimuladorFinanciamentoApi.Domain.Calculo;
+using SimuladorFinanciamentoApi.Domain.Custos;
 using SimuladorFinanciamentoApi.Domain.Perfil;
 using SimuladorFinanciamentoApi.Middleware;
 using SimuladorFinanciamentoApi.Services;
@@ -17,6 +18,11 @@ namespace SimuladorFinanciamentoApi.Configuration
             var perfil = configuration.GetSection("PerfilFinanceiro").Get<ConfiguracaoPerfilFinanceiro>() ?? new ConfiguracaoPerfilFinanceiro();
             perfil.Validar(); // falha na inicialização se a configuração for inconsistente
             services.AddSingleton(perfil);
+
+            var referencias = configuration.GetSection("ReferenciasDidaticas").Get<ReferenciasDidaticas>() ?? new ReferenciasDidaticas();
+            referencias.Validar();
+            services.AddSingleton(referencias);
+            services.AddSingleton<ICalculadoraCustos, CalculadoraCustos>();
             services.AddSingleton<IAvaliadorPerfil, AvaliadorPerfil>();
             services.AddScoped<IPerfilFinanceiroService, PerfilFinanceiroService>();
 

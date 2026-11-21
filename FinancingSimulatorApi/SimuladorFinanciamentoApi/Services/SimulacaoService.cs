@@ -20,9 +20,9 @@ namespace SimuladorFinanciamentoApi.Services
 
         public async Task<SimulacaoResponseDto> SimularESalvarAsync(SimulacaoRequestDto request, int usuarioId)
         {
-            // Valida e calcula antes de gravar; o tipo já está garantido como SAC ou PRICE.
-            var resposta = _simuladorService.SimularFinanciamento(request);
-            TipoFinanciamentoExtensions.TryParse(request.TipoFinanciamento, out var tipo);
+            // Valida, resolve os custos e calcula antes de gravar. O que fica guardado são os parâmetros efetivos.
+            var parametros = _simuladorService.Preparar(request);
+            var resposta = _simuladorService.Simular(parametros);
 
             _context.Simulacoes.Add(new Simulacao
             {
@@ -30,9 +30,8 @@ namespace SimuladorFinanciamentoApi.Services
                 ValorEntrada = request.ValorEntrada,
                 TaxaJuros = request.TaxaJuros,
                 PrazoMeses = request.PrazoFinanciamento,
-                SistemaAmortizacao = tipo.ParaTexto(),
-                ParametrosJson = new ParametrosSimulacao(
-                    request.ValorImovel, request.ValorEntrada, request.TaxaJuros, request.PrazoFinanciamento, tipo.ParaTexto()).Serializar(),
+                SistemaAmortizacao = parametros.Sistema,
+                ParametrosJson = parametros.Serializar(),
                 VersaoCalculo = VersoesCalculo.Atual,
                 UsuarioId = usuarioId,
                 DataCriacao = DateTime.UtcNow
@@ -90,18 +89,12 @@ namespace SimuladorFinanciamentoApi.Services
                 .FirstOrDefaultAsync(s => s.Id == simulacaoId && (solicitante.EhAdmin || s.UsuarioId == solicitante.Id))
                 ?? throw new RecursoNaoEncontradoException("Simulação não encontrada.");
 
-            // Simulações novas reproduzem o resultado a partir dos parâmetros guardados; as antigas usam as colunas.
-            var p = ParametrosSimulacao.Desserializar(simulacao.ParametrosJson)
+            // Simulações novas reproduzem o resultado a partir dos parâmetros guardados (inclusive os custos);
+            // as antigas, sem JSON, usam as colunas.
+            var parametros = ParametrosSimulacao.Desserializar(simulacao.ParametrosJson)
                 ?? new ParametrosSimulacao(simulacao.ValorImovel, simulacao.ValorEntrada, simulacao.TaxaJuros, simulacao.PrazoMeses, simulacao.SistemaAmortizacao);
 
-            return _simuladorService.SimularFinanciamento(new SimulacaoRequestDto
-            {
-                ValorImovel = p.ValorImovel,
-                ValorEntrada = p.ValorEntrada,
-                PrazoFinanciamento = p.PrazoMeses,
-                TaxaJuros = p.TaxaJuros,
-                TipoFinanciamento = p.Sistema
-            });
+            return _simuladorService.Simular(parametros);
         }
     }
 }

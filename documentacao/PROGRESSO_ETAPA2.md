@@ -22,8 +22,8 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 
 - [x] Fase 0: preparação (sem commit; merge `dd752cb` no `main`)
 - [x] Fase 1: A, comparação SAC x Price, `saldoAposPagamento`, `ParametrosJson` e `VersaoCalculo` (commit `86cf834`)
-- [x] Fase 2: B, perfil financeiro e capacidade de pagamento
-- [ ] Fase 3: C, parcela real e CET
+- [x] Fase 2: B, perfil financeiro e capacidade de pagamento (commit `9c58cbe`)
+- [x] Fase 3: C, parcela real e CET
 - [ ] Fase 4: D, simulação reversa
 - [ ] Fase 5: front, marco 1
 - [ ] Fase 6: E, amortização extra
@@ -44,3 +44,8 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 - Migration `AdicionaPerfilFinanceiro` revisada (tabela nova com `UNIQUE (UsuarioId)` e `ON DELETE CASCADE`), aplicada no banco de teste e no de desenvolvimento. Cascata confirmada no PostgreSQL de teste (apagar o usuário apagou o perfil).
 - `SimuladorReverso` (domínio puro) foi criado aqui porque o plano de ajuste usa a mesma matemática; a Fase 4 só expõe o endpoint.
 - 183 testes verdes (73 novos desde a Fase 1: 39 de domínio do perfil e 34 de integração, incluindo captura de logs).
+
+### Fase 3
+
+- Sem migration: os custos efetivos entram no `ParametrosJson` já existente.
+- 213 testes verdes (30 novos: cálculo à mão, CET igual à taxa sem custos nos limites, seguros sem efeito no cronograma, reprodução do detalhe mesmo com padrões alterados).

@@ -14,11 +14,11 @@ public class FabricaComFalha : Fabrica
 
     private class SimuladorQueFalha : ISimuladorService
     {
-        public SimulacaoResponseDto SimularFinanciamento(SimulacaoRequestDto request) =>
-            throw new InvalidOperationException("SEGREDO-INTERNO Host=db;Password=abc");
-
-        public ComparacaoResponseDto Comparar(CompararSimulacaoRequestDto request) =>
-            throw new InvalidOperationException("SEGREDO-INTERNO Host=db;Password=abc");
+        private static Exception Falha() => new InvalidOperationException("SEGREDO-INTERNO Host=db;Password=abc");
+        public SimuladorFinanciamentoApi.Domain.ParametrosSimulacao Preparar(SimulacaoRequestDto request) => throw Falha();
+        public SimulacaoResponseDto Simular(SimuladorFinanciamentoApi.Domain.ParametrosSimulacao parametros) => throw Falha();
+        public SimulacaoResponseDto SimularFinanciamento(SimulacaoRequestDto request) => throw Falha();
+        public ComparacaoResponseDto Comparar(CompararSimulacaoRequestDto request) => throw Falha();
     }
 }
 
