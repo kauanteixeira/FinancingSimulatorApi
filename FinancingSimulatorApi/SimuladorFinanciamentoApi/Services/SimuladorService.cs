@@ -1,70 +1,55 @@
-using SimuladorFinanciamentoApi.DTOs;
-using SimuladorFinanciamentoApi.Models;
+using SimuladorFinanciamentoApi.Domain;
+using SimuladorFinanciamentoApi.Domain.Calculo;
+using SimuladorFinanciamentoApi.DTOs.Requests;
+using SimuladorFinanciamentoApi.DTOs.Responses;
+using SimuladorFinanciamentoApi.Exceptions;
 
 namespace SimuladorFinanciamentoApi.Services
 {
-    public class SimuladorService
+    public class SimuladorService : ISimuladorService
     {
-        private readonly SacService _sacService;
-        private readonly PriceService _priceService;
-        public SimuladorService(SacService sacService, PriceService priceService)
+        private readonly Dictionary<TipoFinanciamento, ISistemaAmortizacao> _sistemas;
+
+        public SimuladorService(IEnumerable<ISistemaAmortizacao> sistemas)
         {
-            _sacService = sacService;
-            _priceService = priceService;
+            _sistemas = sistemas.ToDictionary(s => s.Tipo);
         }
 
-        private void ValidarRequest(SimulacaoRequestDto request)
+        public SimulacaoResponseDto SimularFinanciamento(SimulacaoRequestDto request)
         {
             if (request.ValorEntrada >= request.ValorImovel)
             {
-                throw new ArgumentException("O valor de entrada deve ser menor que o valor do imóvel.");
+                throw new RegraDeNegocioException("O valor de entrada deve ser menor que o valor do imóvel.");
             }
 
-            string tipo = request.TipoFinanciamento.Trim().ToUpper();
-            
-            if (tipo != "SAC" && tipo != "PRICE")
+            if (!TipoFinanciamentoExtensions.TryParse(request.TipoFinanciamento, out var tipo))
             {
-                throw new ArgumentException("Tipo de financiamento deve ser 'SAC' ou 'PRICE'.");
+                throw new RegraDeNegocioException("Tipo de financiamento deve ser 'SAC' ou 'PRICE'.");
             }
-        }
 
-       public SimulacaoResponseDto SimularFinanciamento(SimulacaoRequestDto request)
-        {
-            ValidarRequest(request);
-
-            var financiamento = new Financiamento();
-
-            financiamento.ValorImovel =  request.ValorImovel;
-            financiamento.ValorEntrada = request.ValorEntrada;
-            financiamento.TaxaJuros = request.TaxaJuros;
-            financiamento.PrazoFinanciamento = request.PrazoFinanciamento;
-            financiamento.TipoFinanciamento = request.TipoFinanciamento.Trim().ToUpper();
-
-            decimal valorFinanciado = financiamento.CalcularValorFinanciado();
-            double taxaMensal = financiamento.ConverterTaxa();
-            
-            List<Parcela> parcelas;
-
-            if (financiamento.TipoFinanciamento == "SAC")
+            var financiamento = new Financiamento
             {
-                parcelas = _sacService.CalcularParcelas(valorFinanciado, taxaMensal, financiamento.PrazoFinanciamento);
-            }
-            else
-            {
-                parcelas = _priceService.CalcularParcelas(valorFinanciado, taxaMensal, financiamento.PrazoFinanciamento);
-            }
+                ValorImovel = request.ValorImovel,
+                ValorEntrada = request.ValorEntrada,
+                TaxaJuros = request.TaxaJuros,
+                PrazoFinanciamento = request.PrazoFinanciamento,
+                Tipo = tipo
+            };
 
-            var resumo = financiamento.CalcularTotais(parcelas);
+            var parcelas = _sistemas[tipo].CalcularParcelas(
+                financiamento.ValorFinanciado,
+                financiamento.TaxaMensal,
+                financiamento.PrazoFinanciamento);
 
-            var response = new SimulacaoResponseDto
+            var resumo = Financiamento.CalcularTotais(parcelas);
+
+            return new SimulacaoResponseDto
             {
                 TotalPago = resumo.TotalPago,
                 TotalJuros = resumo.TotalJuros,
                 TotalAmortizado = resumo.TotalAmortizado,
                 Parcelas = parcelas
             };
-
-            return response;
         }
     }
 }

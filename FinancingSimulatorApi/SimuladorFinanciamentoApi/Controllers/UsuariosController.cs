@@ -1,80 +1,88 @@
-using SimuladorFinanciamentoApi.Services;
-using SimuladorFinanciamentoApi.DTOs;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using SimuladorFinanciamentoApi.Configuration;
+using SimuladorFinanciamentoApi.Domain;
+using SimuladorFinanciamentoApi.DTOs.Requests;
+using SimuladorFinanciamentoApi.DTOs.Responses;
+using SimuladorFinanciamentoApi.Extensions;
+using SimuladorFinanciamentoApi.Services;
 
 namespace SimuladorFinanciamentoApi.Controllers
 {
     [Authorize]
     [ApiController]
     [Route("api/[controller]")]
-    public class UsuariosController : ControllerBase
+    [Produces("application/json")]
+    public class UsuariosController : ApiControllerBase
     {
-        private readonly UsuarioService _usuarioService;
-        public UsuariosController(UsuarioService usuarioService)
+        private readonly IUsuarioService _usuarioService;
+
+        public UsuariosController(IUsuarioService usuarioService)
         {
             _usuarioService = usuarioService;
         }
 
+        /// <summary>Cadastro público de usuário.</summary>
         [AllowAnonymous]
         [HttpPost]
-        public async Task<IActionResult> CriarUsuario(CriarUsuarioDto dto)
+        [ProducesResponseType(typeof(ApiResponseDto<UsuarioResponseDto>), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> CriarUsuario(CriarUsuarioRequestDto dto)
         {
-            try
-            {
-                var usuarioCriado = await _usuarioService.CriarUsuario(dto);
-                return Ok(ApiResponseDto<UsuarioResponseDto>.Ok(usuarioCriado, "Usuário criado com sucesso."));
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ApiResponseDto<object>.Fail(ex.Message));
-            }
+            var usuarioCriado = await _usuarioService.CriarUsuarioAsync(dto);
+            return CreatedAtAction(nameof(ObterUsuarioPorId), new { id = usuarioCriado.Id },
+                ApiResponseDto<UsuarioResponseDto>.Ok(usuarioCriado, "Usuário criado com sucesso."));
         }
 
+        /// <summary>Lista todos os usuários. Somente Admin.</summary>
+        [Authorize(Policy = Politicas.SomenteAdmin)]
         [HttpGet]
+        [ProducesResponseType(typeof(ApiResponseDto<List<UsuarioResponseDto>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> ListarUsuarios()
         {
-            var usuarios = await _usuarioService.ListarUsuarios();
+            var usuarios = await _usuarioService.ListarUsuariosAsync(Solicitante());
             return Ok(ApiResponseDto<List<UsuarioResponseDto>>.Ok(usuarios, "Usuários listados com sucesso."));
         }
 
+        /// <summary>Obtém um usuário. Usuario só o próprio; Admin qualquer um.</summary>
         [HttpGet("{id}")]
+        [ProducesResponseType(typeof(ApiResponseDto<UsuarioResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> ObterUsuarioPorId(int id)
         {
-            var usuario = await _usuarioService.ObterUsuarioPorId(id);
-            if (usuario == null)
-            {
-                return NotFound(ApiResponseDto<object>.Fail("Usuário não encontrado."));
-            }
+            var usuario = await _usuarioService.ObterUsuarioPorIdAsync(Solicitante(), id);
             return Ok(ApiResponseDto<UsuarioResponseDto>.Ok(usuario, "Usuário encontrado com sucesso."));
         }
 
+        /// <summary>Atualiza nome e e-mail. Usuario só o próprio; Admin qualquer um. O perfil nunca é alterado por aqui.</summary>
         [HttpPut("{id}")]
-        public async Task<IActionResult> AtualizarUsuario(int id, AtualizarUsuarioDto dto)
+        [ProducesResponseType(typeof(ApiResponseDto<UsuarioResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> AtualizarUsuario(int id, AtualizarUsuarioRequestDto dto)
         {
-            try
-            {
-                var usuarioAtualizado = await _usuarioService.AtualizarUsuario(id, dto);
-                if (usuarioAtualizado == null)
-                {
-                    return NotFound(ApiResponseDto<object>.Fail("Usuário não encontrado."));
-                }
-                return Ok(ApiResponseDto<UsuarioResponseDto>.Ok(usuarioAtualizado, "Usuário atualizado com sucesso."));
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ApiResponseDto<object>.Fail(ex.Message));
-            }
+            var usuarioAtualizado = await _usuarioService.AtualizarUsuarioAsync(Solicitante(), id, dto);
+            return Ok(ApiResponseDto<UsuarioResponseDto>.Ok(usuarioAtualizado, "Usuário atualizado com sucesso."));
         }
 
+        /// <summary>Remove um usuário. Somente Admin; o último Admin não pode ser removido.</summary>
+        [Authorize(Policy = Politicas.SomenteAdmin)]
         [HttpDelete("{id}")]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> DeletarUsuario(int id)
         {
-            var removido = await _usuarioService.DeletarUsuario(id);
-            if (!removido)
-            {
-                return NotFound(ApiResponseDto<object>.Fail("Usuário não encontrado."));
-            }
+            await _usuarioService.DeletarUsuarioAsync(Solicitante(), id);
             return Ok(ApiResponseDto<object>.Ok(null!, "Usuário deletado com sucesso."));
         }
     }

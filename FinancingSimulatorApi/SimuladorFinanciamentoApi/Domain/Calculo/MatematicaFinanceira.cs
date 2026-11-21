@@ -1,0 +1,47 @@
+namespace SimuladorFinanciamentoApi.Domain.Calculo
+{
+    public static class MatematicaFinanceira
+    {
+        public const int CasasMonetarias = 2;
+
+        /// <summary>Arredonda valor monetário para centavos (0,005 sobe).</summary>
+        public static decimal Arredondar(decimal valor) =>
+            Math.Round(valor, CasasMonetarias, MidpointRounding.AwayFromZero);
+
+        /// <summary>
+        /// Potência inteira em decimal por multiplicações sucessivas (sem Math.Pow/double).
+        /// Com taxa máxima (15% a.m.) e prazo máximo (420) o resultado cabe no decimal.
+        /// </summary>
+        public static decimal Potencia(decimal baseValor, int expoente)
+        {
+            decimal resultado = 1m;
+            for (int i = 0; i < expoente; i++)
+            {
+                resultado *= baseValor;
+            }
+            return resultado;
+        }
+
+        /// <summary>
+        /// Monta a parcela exibida a partir do cronograma exato (sem arredondar no meio do caminho).
+        /// O saldo exibido é sempre o saldo exato arredondado e a amortização é a diferença entre dois saldos
+        /// exibidos: o erro por parcela fica abaixo de R$ 0,01, a soma das amortizações fecha o valor
+        /// financiado e o saldo final é exatamente zero (o saldo exato depois da última parcela é zero).
+        /// </summary>
+        public static Parcela MontarParcela(int numero, decimal saldoExato, decimal proximoSaldoExato, decimal jurosExatos)
+        {
+            var saldo = Arredondar(saldoExato);
+            var juros = Arredondar(jurosExatos);
+            var amortizacao = saldo - Arredondar(proximoSaldoExato);
+
+            return new Parcela
+            {
+                Numero = numero,
+                SaldoDevedor = saldo,
+                Juros = juros,
+                Amortizacao = amortizacao,
+                Valor = amortizacao + juros
+            };
+        }
+    }
+}

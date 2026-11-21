@@ -22,7 +22,7 @@ namespace SimuladorFinanciamentoApi.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("SimuladorFinanciamentoApi.Models.Simulacao", b =>
+            modelBuilder.Entity("SimuladorFinanciamentoApi.Domain.Simulacao", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -38,19 +38,23 @@ namespace SimuladorFinanciamentoApi.Migrations
 
                     b.Property<string>("SistemaAmortizacao")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
 
                     b.Property<decimal>("TaxaJuros")
-                        .HasColumnType("numeric");
+                        .HasPrecision(9, 4)
+                        .HasColumnType("numeric(9,4)");
 
                     b.Property<int>("UsuarioId")
                         .HasColumnType("integer");
 
                     b.Property<decimal>("ValorEntrada")
-                        .HasColumnType("numeric");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.Property<decimal>("ValorImovel")
-                        .HasColumnType("numeric");
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
 
                     b.HasKey("Id");
 
@@ -59,7 +63,7 @@ namespace SimuladorFinanciamentoApi.Migrations
                     b.ToTable("Simulacoes");
                 });
 
-            modelBuilder.Entity("SimuladorFinanciamentoApi.Models.Usuario", b =>
+            modelBuilder.Entity("SimuladorFinanciamentoApi.Domain.Usuario", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -69,24 +73,37 @@ namespace SimuladorFinanciamentoApi.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)");
 
                     b.Property<string>("Nome")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Usuario");
 
                     b.Property<string>("SenhaHash")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.ToTable("Usuarios");
                 });
 
-            modelBuilder.Entity("SimuladorFinanciamentoApi.Models.Simulacao", b =>
+            modelBuilder.Entity("SimuladorFinanciamentoApi.Domain.Simulacao", b =>
                 {
-                    b.HasOne("SimuladorFinanciamentoApi.Models.Usuario", "Usuario")
+                    b.HasOne("SimuladorFinanciamentoApi.Domain.Usuario", "Usuario")
                         .WithMany("Simulacoes")
                         .HasForeignKey("UsuarioId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -95,7 +112,7 @@ namespace SimuladorFinanciamentoApi.Migrations
                     b.Navigation("Usuario");
                 });
 
-            modelBuilder.Entity("SimuladorFinanciamentoApi.Models.Usuario", b =>
+            modelBuilder.Entity("SimuladorFinanciamentoApi.Domain.Usuario", b =>
                 {
                     b.Navigation("Simulacoes");
                 });

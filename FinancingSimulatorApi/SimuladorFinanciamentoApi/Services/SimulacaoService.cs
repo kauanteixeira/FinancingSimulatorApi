@@ -1,50 +1,51 @@
 using Microsoft.EntityFrameworkCore;
 using SimuladorFinanciamentoApi.Data;
-using SimuladorFinanciamentoApi.DTOs;
-using SimuladorFinanciamentoApi.Models;
+using SimuladorFinanciamentoApi.Domain;
+using SimuladorFinanciamentoApi.DTOs.Requests;
+using SimuladorFinanciamentoApi.DTOs.Responses;
+using SimuladorFinanciamentoApi.Exceptions;
 
 namespace SimuladorFinanciamentoApi.Services
 {
-    public class SimulacaoService
+    public class SimulacaoService : ISimulacaoService
     {
         private readonly AppDbContext _context;
-        private readonly SimuladorService _simuladorService;
-        public SimulacaoService(AppDbContext context, SimuladorService simuladorService)
+        private readonly ISimuladorService _simuladorService;
+
+        public SimulacaoService(AppDbContext context, ISimuladorService simuladorService)
         {
             _context = context;
             _simuladorService = simuladorService;
         }
 
-        public async Task<SimulacaoResponseDto> SimularESalvar(SimulacaoRequestDto request, int usuarioId)
+        public async Task<SimulacaoResponseDto> SimularESalvarAsync(SimulacaoRequestDto request, int usuarioId)
         {
-            var respostaSimulacao = _simuladorService.SimularFinanciamento(request);
+            // Valida e calcula antes de gravar; o tipo já está garantido como SAC ou PRICE.
+            var resposta = _simuladorService.SimularFinanciamento(request);
+            TipoFinanciamentoExtensions.TryParse(request.TipoFinanciamento, out var tipo);
 
-            var simulacao = new Simulacao
+            _context.Simulacoes.Add(new Simulacao
             {
                 ValorImovel = request.ValorImovel,
                 ValorEntrada = request.ValorEntrada,
-
                 TaxaJuros = request.TaxaJuros,
                 PrazoMeses = request.PrazoFinanciamento,
-
-                SistemaAmortizacao = request.TipoFinanciamento.Trim().ToUpper(),
-
+                SistemaAmortizacao = tipo.ParaTexto(),
                 UsuarioId = usuarioId,
                 DataCriacao = DateTime.UtcNow
-            };
-            
-            _context.Simulacoes.Add(simulacao);
+            });
             await _context.SaveChangesAsync();
 
-            return respostaSimulacao;
+            return resposta;
         }
 
-        public async Task<List<SimulacaoHistoricoDto>> ObterHistoricoSimulacoes(int usuarioId)
+        public async Task<List<SimulacaoHistoricoResponseDto>> ObterHistoricoAsync(int usuarioId)
         {
             return await _context.Simulacoes
+                .AsNoTracking()
                 .Where(s => s.UsuarioId == usuarioId)
                 .OrderByDescending(s => s.DataCriacao)
-                .Select(s => new SimulacaoHistoricoDto
+                .Select(s => new SimulacaoHistoricoResponseDto
                 {
                     Id = s.Id,
                     ValorImovel = s.ValorImovel,
@@ -57,27 +58,43 @@ namespace SimuladorFinanciamentoApi.Services
                 .ToListAsync();
         }
 
-        public async Task<SimulacaoResponseDto?> ObterDetalhesSimulacao(int simulacaoId, int usuarioId)
+        public async Task<List<SimulacaoAdminResponseDto>> ListarTodasAsync(UsuarioAutenticado solicitante)
+        {
+            if (!solicitante.EhAdmin)
+                throw new AcessoNegadoException();
+
+            return await _context.Simulacoes
+                .AsNoTracking()
+                .OrderByDescending(s => s.DataCriacao)
+                .Select(s => new SimulacaoAdminResponseDto
+                {
+                    Id = s.Id,
+                    UsuarioId = s.UsuarioId,
+                    ValorImovel = s.ValorImovel,
+                    ValorEntrada = s.ValorEntrada,
+                    PrazoMeses = s.PrazoMeses,
+                    TaxaJuros = s.TaxaJuros,
+                    SistemaAmortizacao = s.SistemaAmortizacao,
+                    DataCriacao = s.DataCriacao
+                })
+                .ToListAsync();
+        }
+
+        public async Task<SimulacaoResponseDto> ObterDetalhesAsync(UsuarioAutenticado solicitante, int simulacaoId)
         {
             var simulacao = await _context.Simulacoes
-                .FirstOrDefaultAsync(s => s.Id == simulacaoId && s.UsuarioId == usuarioId);
+                                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == simulacaoId && (solicitante.EhAdmin || s.UsuarioId == solicitante.Id))
+                ?? throw new RecursoNaoEncontradoException("Simulação não encontrada.");
 
-            if (simulacao == null)
-            {
-                return null;
-            }
-
-            var request = new SimulacaoRequestDto
+            return _simuladorService.SimularFinanciamento(new SimulacaoRequestDto
             {
                 ValorImovel = simulacao.ValorImovel,
                 ValorEntrada = simulacao.ValorEntrada,
                 PrazoFinanciamento = simulacao.PrazoMeses,
                 TaxaJuros = simulacao.TaxaJuros,
                 TipoFinanciamento = simulacao.SistemaAmortizacao
-            };
-
-            return _simuladorService.SimularFinanciamento(request);
+            });
         }
-
     }
 }

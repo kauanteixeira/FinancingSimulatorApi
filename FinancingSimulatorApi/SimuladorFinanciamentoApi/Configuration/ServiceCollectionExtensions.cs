@@ -1,0 +1,55 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
+using SimuladorFinanciamentoApi.Domain;
+using SimuladorFinanciamentoApi.Domain.Calculo;
+using SimuladorFinanciamentoApi.Middleware;
+using SimuladorFinanciamentoApi.Services;
+
+namespace SimuladorFinanciamentoApi.Configuration
+{
+    public static class ServiceCollectionExtensions
+    {
+        public static IServiceCollection AddServicosDaAplicacao(this IServiceCollection services)
+        {
+            services.AddSingleton<ISistemaAmortizacao, SacCalculator>();
+            services.AddSingleton<ISistemaAmortizacao, PriceCalculator>();
+
+            services.AddScoped<ISimuladorService, SimuladorService>();
+            services.AddScoped<ISimulacaoService, SimulacaoService>();
+            services.AddScoped<IUsuarioService, UsuarioService>();
+            services.AddScoped<ILoginService, LoginService>();
+            services.AddScoped<ITokenService, TokenService>();
+            return services;
+        }
+
+        public static IServiceCollection AddAutenticacaoJwt(this IServiceCollection services, IConfiguration configuration)
+        {
+            var jwt = JwtOptions.Carregar(configuration);
+            services.AddSingleton(jwt);
+
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+                        ClockSkew = JwtOptions.ToleranciaDeRelogio,
+
+                        ValidIssuer = jwt.Issuer,
+                        ValidAudience = jwt.Audience,
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key))
+                    };
+                });
+
+            services.AddAuthorizationBuilder()
+                .AddPolicy(Politicas.SomenteAdmin, policy => policy.RequireRole(Perfis.Admin));
+            services.AddSingleton<IAuthorizationMiddlewareResultHandler, RespostaDeAutorizacaoHandler>();
+            return services;
+        }
+    }
+}

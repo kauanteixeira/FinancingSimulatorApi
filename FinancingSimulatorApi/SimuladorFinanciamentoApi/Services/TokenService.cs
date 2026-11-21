@@ -2,17 +2,18 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
-using SimuladorFinanciamentoApi.Models;
+using SimuladorFinanciamentoApi.Configuration;
+using SimuladorFinanciamentoApi.Domain;
 
 namespace SimuladorFinanciamentoApi.Services
 {
-    public class TokenService
+    public class TokenService : ITokenService
     {
-        private readonly IConfiguration _configuration;
+        private readonly JwtOptions _jwt;
 
-        public TokenService(IConfiguration configuration)
+        public TokenService(JwtOptions jwt)
         {
-            _configuration = configuration;
+            _jwt = jwt;
         }
 
         public string GerarToken(Usuario usuario)
@@ -21,17 +22,18 @@ namespace SimuladorFinanciamentoApi.Services
             {
                 new Claim(ClaimTypes.NameIdentifier, usuario.Id.ToString()),
                 new Claim(ClaimTypes.Name, usuario.Nome),
-                new Claim(ClaimTypes.Email, usuario.Email)
+                new Claim(ClaimTypes.Email, usuario.Email),
+                new Claim(ClaimTypes.Role, usuario.Role)
             };
 
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));
             var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
             var token = new JwtSecurityToken(
-                issuer: _configuration["Jwt:Issuer"],
-                audience: _configuration["Jwt:Audience"],
+                issuer: _jwt.Issuer,
+                audience: _jwt.Audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddHours(2),
+                expires: DateTime.UtcNow.AddHours(JwtOptions.DuracaoTokenHoras),
                 signingCredentials: credentials
             );
 

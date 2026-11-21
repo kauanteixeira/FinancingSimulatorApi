@@ -1,84 +1,58 @@
-using SimuladorFinanciamentoApi.Services;
 using Microsoft.EntityFrameworkCore;
+using SimuladorFinanciamentoApi.Configuration;
 using SimuladorFinanciamentoApi.Data;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
+using SimuladorFinanciamentoApi.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Adiciona suporte a Controllers
-builder.Services.AddControllers();
-
-// Dependency Injection
-builder.Services.AddScoped<SimuladorService>();
-builder.Services.AddScoped<SimulacaoService>();
-builder.Services.AddScoped<SacService>();
-builder.Services.AddScoped<UsuarioService>();
-builder.Services.AddScoped<PriceService>();
-builder.Services.AddScoped<LoginService>();
-builder.Services.AddScoped<TokenService>();
-
-//DbContext
-builder.Services.AddDbContext<AppDbContext> (options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
-);
-
-// Configuração do Swagger
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-// Configuração do JWT
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options =>
-    {
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
-        };
-    });
-
-builder.Services.AddAuthorization();
-
-// Configuração do CORS
-builder.Services.AddCors(options =>
+var tamanhoMaximoCorpo = SegurancaConfiguration.TamanhoMaximoCorpo(builder.Configuration);
+builder.WebHost.ConfigureKestrel(kestrel =>
 {
-    options.AddPolicy("PermitirFront", policy =>
-    {
-        policy.WithOrigins(
-                "http://localhost:3000",
-                "http://localhost:5173"
-            )
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
+    kestrel.AddServerHeader = false;
+    kestrel.Limits.MaxRequestBodySize = tamanhoMaximoCorpo;
 });
+
+builder.Services.AddControllers();
+builder.Services.AddRespostaDeValidacaoPadrao();
+builder.Services.AddServicosDaAplicacao();
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddSwaggerComJwt();
+builder.Services.AddAutenticacaoJwt(builder.Configuration);
+builder.Services.AddCorsPorConfiguracao(builder.Configuration, builder.Environment);
+builder.Services.AddRateLimitingPorIp(builder.Configuration);
 
 var app = builder.Build();
 
-// HTTPS
-app.UseHttpsRedirection();
+// Primeiro: captura qualquer exceção dos middlewares seguintes e devolve o envelope.
+app.UseMiddleware<TratamentoExcecoesMiddleware>();
+app.UseCabecalhosDeSeguranca();
 
-// Habilita CORS
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
+app.UseLimiteDeCorpo(tamanhoMaximoCorpo);
 app.UseCors("PermitirFront");
-
-// Middleware de autenticação
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Habilita Swagger
-app.UseSwagger();
-app.UseSwaggerUI();
+// Swagger só em desenvolvimento.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
-// Mapeia os controllers
 app.MapControllers();
 
+await app.CriarAdminInicialAsync();
+
 app.Run();
+
+public partial class Program { }
