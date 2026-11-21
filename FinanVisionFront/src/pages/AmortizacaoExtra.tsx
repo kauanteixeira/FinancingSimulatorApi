@@ -138,9 +138,9 @@ export function AmortizacaoExtra() {
           <div className="rounded-xl bg-accent p-6 text-center space-y-1" data-testid="destaque-economia">
             <p className="text-lg text-accent-foreground">
               Você economiza <strong className="num text-2xl text-primary" data-testid="economia-juros">{formatCurrency(r.jurosEconomizados)}</strong> em juros
-              {reduzirPrazo && r.mesesEconomizados > 0 && <> e <strong className="num text-2xl text-primary" data-testid="economia-meses">{r.mesesEconomizados} {r.mesesEconomizados === 1 ? "mês" : "meses"}</strong></>}
+              {r.mesesEconomizados > 0 && <> e <strong className="num text-2xl text-primary" data-testid="economia-meses">{r.mesesEconomizados} {r.mesesEconomizados === 1 ? "mês" : "meses"}</strong></>}
             </p>
-            {!reduzirPrazo && <p className="text-sm text-muted-foreground">O prazo continua o mesmo; o ganho vem de uma parcela menor e de menos juros.</p>}
+            {!reduzirPrazo && <p className="text-sm text-muted-foreground">{r.mesesEconomizados > 0 ? "A parcela é recalculada para o prazo restante; como os aportes continuam todo mês, o saldo zera um pouco antes do fim do prazo." : "O prazo continua o mesmo; o ganho vem de uma parcela menor e de menos juros."}</p>}
             {r.jurosEconomizados === 0 && <p className="text-sm text-muted-foreground">Com estes dados o aporte não muda o resultado (por exemplo, aporte no último mês).</p>}
           </div>
 
