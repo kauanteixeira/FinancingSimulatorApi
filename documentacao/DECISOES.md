@@ -47,3 +47,6 @@ Registro das escolhas conservadoras feitas durante a refatoração.
 40. **Objeto `custos` vazio (`{}`) significa custos zero**, com CET igual à taxa de juros; ausência do objeto mantém o comportamento antigo (`custos: null` e campos de custo nulos nas parcelas).
 41. **Limites dos custos informados** (negativos ou absurdos retornam 400): MIP e DFI até 5% ao mês, taxa de administração até R$ 10.000, ITBI e registro até 10%, avaliação até R$ 100.000.
 42. **`GET /api/Referencias/custos` usa a política de rate limit `simulacao`**, por ser anônimo (regra 6 do prompt).
+43. **Reversa conferida por recálculo.** A fórmula inversa (domínio) dá o financiável exato; o serviço recalcula o cronograma pelo simulador direto e, se a primeira parcela exibida passar da parcela máxima por 1 centavo de arredondamento, reduz o financiável de centavo em centavo (máximo de 1000 ajustes). Assim `primeiraParcela` nunca passa de `parcelaMaxima` e fica a menos de 2 centavos dela.
+44. **`parcelaMaxima` de R$ 0,01 a R$ 10.000.000** e `valorEntrada` de 0 a 100.000.000 na reversa. Sem cota 80%/70% e sem idade, como decidido pelo dono (o teste confere que a resposta não cita "cota" nem "idade").
+45. **Campos da reversa:** `parcelaMaxima`, `taxaJuros`, `prazoMeses` e `valorEntrada`, como no prompt (a simulação direta usa `prazoFinanciamento`, ver decisão 23).

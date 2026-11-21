@@ -46,6 +46,21 @@ namespace SimuladorFinanciamentoApi.Controllers
             return Ok(ApiResponseDto<ComparacaoResponseDto>.Ok(resultado, "Comparação realizada com sucesso."));
         }
 
+        /// <summary>
+        /// Simulação reversa: dado o valor de parcela que o usuário aguenta, informa o maior imóvel que cabe, em SAC e em Price.
+        /// Aberto a anônimos.
+        /// </summary>
+        [HttpPost("reversa")]
+        [EnableRateLimiting(RateLimitingOptions.PoliticaSimulacao)]
+        [ProducesResponseType(typeof(ApiResponseDto<ReversaResponseDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status429TooManyRequests)]
+        public IActionResult Reversa(ReversaRequestDto request)
+        {
+            var resultado = _simuladorService.SimularReversa(request);
+            return Ok(ApiResponseDto<ReversaResponseDto>.Ok(resultado, "Simulação reversa realizada com sucesso."));
+        }
+
         /// <summary>Simula e salva no histórico do usuário autenticado.</summary>
         [Authorize]
         [HttpPost("salvar")]

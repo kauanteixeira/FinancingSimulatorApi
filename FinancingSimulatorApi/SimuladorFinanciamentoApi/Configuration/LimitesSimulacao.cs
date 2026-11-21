@@ -6,6 +6,8 @@ namespace SimuladorFinanciamentoApi.Configuration
         public const string ValorImovelMinimo = "1";
         public const string ValorImovelMaximo = "100000000";
         public const string ValorEntradaMinimo = "0";
+        public const string ParcelaMaximaMinima = "0.01";
+        public const string ParcelaMaximaMaxima = "10000000";
         public const string TaxaJurosMinima = "0.01";
         public const string TaxaJurosMaxima = "15";
         public const string PercentualMensalCustoMaximo = "5";   // MIP e DFI, em % ao mês

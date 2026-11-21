@@ -23,8 +23,8 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 - [x] Fase 0: preparação (sem commit; merge `dd752cb` no `main`)
 - [x] Fase 1: A, comparação SAC x Price, `saldoAposPagamento`, `ParametrosJson` e `VersaoCalculo` (commit `86cf834`)
 - [x] Fase 2: B, perfil financeiro e capacidade de pagamento (commit `9c58cbe`)
-- [x] Fase 3: C, parcela real e CET
-- [ ] Fase 4: D, simulação reversa
+- [x] Fase 3: C, parcela real e CET (commit `cfbac18`)
+- [x] Fase 4: D, simulação reversa
 - [ ] Fase 5: front, marco 1
 - [ ] Fase 6: E, amortização extra
 - [ ] Fase 7: F, excluir, limite de 5 e comparar salvas
@@ -49,3 +49,8 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 
 - Sem migration: os custos efetivos entram no `ParametrosJson` já existente.
 - 213 testes verdes (30 novos: cálculo à mão, CET igual à taxa sem custos nos limites, seguros sem efeito no cronograma, reprodução do detalhe mesmo com padrões alterados).
+
+### Fase 4
+
+- Sem migration. `SimuladorReverso` já existia (criado na Fase 2 e reaproveitado pelo plano de ajuste); aqui entrou o endpoint e a conferência por recálculo.
+- 239 testes verdes (26 novos: fórmulas conhecidas, ida e volta em 6 cenários e 2 sistemas, monotonicidade, teto, limites, rate limit).

@@ -9,6 +9,8 @@ namespace SimuladorFinanciamentoApi.Services
 {
     public class SimuladorService : ISimuladorService
     {
+        private const int AjustesMaximosDeCentavos = 1000;
+
         private readonly Dictionary<TipoFinanciamento, ISistemaAmortizacao> _sistemas;
         private readonly ICalculadoraCustos _calculadoraCustos;
         private readonly ReferenciasDidaticas _referencias;
@@ -46,6 +48,46 @@ namespace SimuladorFinanciamentoApi.Services
                 Sac = sac,
                 Price = price,
                 Resumo = ComparadorSistemas.Comparar(sac.Parcelas, price.Parcelas)
+            };
+        }
+
+        public ReversaResponseDto SimularReversa(ReversaRequestDto request) => new()
+        {
+            Sac = Reverso(TipoFinanciamento.Sac, request),
+            Price = Reverso(TipoFinanciamento.Price, request)
+        };
+
+        /// <summary>
+        /// Fórmula inversa do domínio (SimuladorReverso) e conferência recalculando o cronograma pelo simulador direto:
+        /// se a primeira parcela exibida passar da parcela máxima por arredondamento, reduz o financiável de centavo em centavo.
+        /// </summary>
+        private ResultadoReversaDto Reverso(TipoFinanciamento tipo, ReversaRequestDto r)
+        {
+            var parcelaMaxima = r.ParcelaMaxima!.Value;
+            var taxa = r.TaxaJuros!.Value;
+            var prazo = r.PrazoMeses!.Value;
+            var entrada = r.ValorEntrada;
+
+            var calculo = SimuladorReverso.Calcular(tipo, parcelaMaxima, taxa / 100m, prazo, entrada);
+            var financiavel = calculo.ValorFinanciavel;
+
+            SimulacaoResponseDto Recalcular(decimal f) =>
+                Simular(new ParametrosSimulacao(f + entrada, entrada, taxa, prazo, tipo.ParaTexto()));
+
+            var simulado = Recalcular(financiavel);
+            for (int i = 0; i < AjustesMaximosDeCentavos && financiavel > 0 && simulado.Parcelas[0].Valor > parcelaMaxima; i++)
+            {
+                financiavel -= 0.01m;
+                simulado = Recalcular(financiavel);
+            }
+
+            return new ResultadoReversaDto
+            {
+                ValorFinanciavel = financiavel,
+                ImovelMaximo = financiavel + entrada,
+                PrimeiraParcela = simulado.Parcelas[0].Valor,
+                TotalJuros = simulado.TotalJuros,
+                LimitadoAoTeto = calculo.LimitadoAoTeto
             };
         }
 

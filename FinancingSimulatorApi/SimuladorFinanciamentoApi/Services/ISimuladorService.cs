@@ -16,5 +16,8 @@ namespace SimuladorFinanciamentoApi.Services
 
         /// <summary>Calcula SAC e Price com os mesmos dados e resume as diferenças.</summary>
         ComparacaoResponseDto Comparar(CompararSimulacaoRequestDto request);
+
+        /// <summary>Simulação reversa: o maior imóvel que cabe numa parcela, em SAC e em Price.</summary>
+        ReversaResponseDto SimularReversa(ReversaRequestDto request);
     }
 }

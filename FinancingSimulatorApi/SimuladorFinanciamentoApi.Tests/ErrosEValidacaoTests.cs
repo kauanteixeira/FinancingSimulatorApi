@@ -19,6 +19,7 @@ public class FabricaComFalha : Fabrica
         public SimulacaoResponseDto Simular(SimuladorFinanciamentoApi.Domain.ParametrosSimulacao parametros) => throw Falha();
         public SimulacaoResponseDto SimularFinanciamento(SimulacaoRequestDto request) => throw Falha();
         public ComparacaoResponseDto Comparar(CompararSimulacaoRequestDto request) => throw Falha();
+        public ReversaResponseDto SimularReversa(ReversaRequestDto request) => throw Falha();
     }
 }
 
