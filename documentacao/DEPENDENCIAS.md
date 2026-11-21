@@ -47,9 +47,15 @@ Gerenciador: npm. Antes: React 18.3, Vite 6.4, TypeScript 5.9, Recharts 2.15, Ta
 | lucide-react | 0.468 | 1.77 | mantido |
 | tailwind-merge | 2.6 | 3.7 | mantido |
 | @types/node | 22 | 26 | mantido |
-| zod (sozinho) | 3.25 | 4.6 | **revertido**: os formulários antigos usavam a API do zod 3 (`required_error`). Retentado depois da reescrita dos formulários (ver abaixo) |
-| @hookform/resolvers | 3.10 | 7 (com zod 4) | idem |
+| zod (sozinho) | 3.25 | 4.6 | **revertido**: os formulários antigos usavam a API do zod 3 (`required_error`) |
+| zod + @hookform/resolvers (juntos), depois da reescrita dos formulários | 3.25 + 3.10 | 4.6 + 7.0 | mantido. `npm audit --omit=dev`: 0 vulnerabilidades (o zod 3 tinha GHSA-mrhx-c7xc-m3w5, alta) |
 
 ## Removidos (sem uso)
 
 Radix: accordion, aspect-ratio, avatar, context-menu, dropdown-menu, hover-card, menubar, navigation-menu, popover, scroll-area, slider, toast, toggle, toggle-group. Outros: `@tailwindcss/typography` (nenhuma classe `prose`), `cmdk`, `date-fns`, `embla-carousel-react`, `framer-motion`, `input-otp`, `react-day-picker`, `react-icons`, `react-resizable-panels`, `vaul`. Componentes `components/ui` removidos junto: accordion, aspect-ratio, avatar, breadcrumb, button-group, calendar, carousel, chart, command, context-menu, drawer, dropdown-menu, empty, field, hover-card, input-group, input-otp, item, kbd, menubar, navigation-menu, pagination, popover, resizable, scroll-area, sidebar, slider, spinner, textarea, toast, toaster, toggle, toggle-group.
+
+## Resultado final do front
+
+- `npm run typecheck` e `npm run build` verdes, sem avisos (o aviso de chunk acima de 500 kB do Vite 8 foi resolvido carregando todas as páginas sob demanda; o `__dirname` do `vite.config.ts` virou `import.meta.dirname`).
+- `npm audit --omit=dev`: 0 vulnerabilidades.
+- Única dependência adicionada na etapa: `@fontsource-variable/inter`.

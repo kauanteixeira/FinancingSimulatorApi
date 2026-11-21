@@ -17,6 +17,9 @@ const Login = lazy(() => import("@/pages/Login").then((m) => ({ default: m.Login
 const Register = lazy(() => import("@/pages/Register").then((m) => ({ default: m.Register })));
 const NotFound = lazy(() => import("@/pages/not-found"));
 const Forbidden = lazy(() => import("@/pages/Forbidden"));
+const Comparar = lazy(() => import("@/pages/Comparar").then((m) => ({ default: m.Comparar })));
+const Capacidade = lazy(() => import("@/pages/Capacidade").then((m) => ({ default: m.Capacidade })));
+const QuantoPossoComprar = lazy(() => import("@/pages/QuantoPossoComprar").then((m) => ({ default: m.QuantoPossoComprar })));
 const History = lazy(() => import("@/pages/History").then((m) => ({ default: m.History })));
 const SimulationDetail = lazy(() => import("@/pages/SimulationDetail").then((m) => ({ default: m.SimulationDetail })));
 
@@ -39,6 +42,9 @@ function Router() {
         <Suspense fallback={<LoadingSpinner />}>
           <Switch>
             <Route path="/" component={Home} />
+            <Route path="/comparar" component={Comparar} />
+            <Route path="/capacidade" component={Capacidade} />
+            <Route path="/quanto-posso-comprar" component={QuantoPossoComprar} />
             <Route path="/historico" component={History} />
             <Route path="/simulacao/:id">{(params) => <SimulationDetail id={params.id} />}</Route>
             <Route path="/login" component={Login} />

@@ -24,8 +24,8 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 - [x] Fase 1: A, comparação SAC x Price, `saldoAposPagamento`, `ParametrosJson` e `VersaoCalculo` (commit `86cf834`)
 - [x] Fase 2: B, perfil financeiro e capacidade de pagamento (commit `9c58cbe`)
 - [x] Fase 3: C, parcela real e CET (commit `cfbac18`)
-- [x] Fase 4: D, simulação reversa
-- [ ] Fase 5: front, marco 1
+- [x] Fase 4: D, simulação reversa (commit `aefa3db`)
+- [x] Fase 5: front, marco 1
 - [ ] Fase 6: E, amortização extra
 - [ ] Fase 7: F, excluir, limite de 5 e comparar salvas
 - [ ] Fase 8: front, marco 2 (gráficos e exportação, G)
@@ -54,3 +54,10 @@ Tags: `baseline-antes-etapa2` (antes do merge), `refatoracao-concluida` (depois 
 
 - Sem migration. `SimuladorReverso` já existia (criado na Fase 2 e reaproveitado pelo plano de ajuste); aqui entrou o endpoint e a conferência por recálculo.
 - 239 testes verdes (26 novos: fórmulas conhecidas, ida e volta em 6 cenários e 2 sistemas, monotonicidade, teto, limites, rate limit).
+
+### Fase 5
+
+- Dependências do front (commit `db6cd9c`) e zod 4 (commit seguinte): ver `DEPENDENCIAS.md`.
+- `npm run typecheck`, `npm run build` e `scripts/verificar-schemas.mts` verdes; o servidor de desenvolvimento serve `/` e compila `main`, `App` e as páginas novas sem erro.
+- `scripts/smoke.sh` contra a API real (banco de teste, Admin descartável): **41 ok, 0 falhas**, limpeza completa.
+- Revisão de segurança do Bloco 1: ver o registro abaixo (preenchido ao concluir a revisão).
