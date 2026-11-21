@@ -4,8 +4,8 @@ Branch: `refactor/organizacao-seguranca` (tag base: `baseline-antes-refatoracao`
 
 ## Estado
 
-- Fase atual: 6
-- Concluídas: 0, 1, 2, 3, 4, 5
+- Fase atual: 7
+- Concluídas: 0, 1, 2, 3, 4, 5, 6
 
 ## Fases
 
@@ -15,7 +15,7 @@ Branch: `refactor/organizacao-seguranca` (tag base: `baseline-antes-refatoracao`
 - [x] 3 Organização, nomes e tipos
 - [x] 4 Erros e padronização
 - [x] 5 Banco de dados
-- [ ] 6 Perfis e permissões
+- [x] 6 Perfis e permissões
 - [ ] 7 Segurança da API
 - [ ] 8 Dependências
 - [ ] 9 Preparação para a etapa 2
@@ -57,3 +57,10 @@ Ver `DECISOES.md`.
 - Migration `AjustaTiposEIndiceUnicoDeEmail` validada em `finanvision_teste` (up, guarda de duplicados, up de novo). `has-pending-model-changes`: sem mudanças.
 - `AsNoTracking` nas leituras (usuários, histórico, detalhes, login).
 - Banco `finanvision_teste` existe no PostgreSQL local (criado por esta refatoração). Credenciais lidas em tempo de execução de `appsettings.json` por script fora do repositório, nunca impressas.
+
+## Notas da Fase 6
+
+- 70 testes verdes. `PermissoesTests` prova cada linha da matriz (`PERMISSOES.md`).
+- Migration `AdicionaRoleEmUsuario` aplicada em `finanvision_teste`: contas antigas viraram `Usuario`.
+- JWT valida chave com 32 bytes ou mais e `ClockSkew` de 30 s na inicialização.
+- Pendente de verificação real (Fase 10): cascata de exclusão no PostgreSQL e criação do Admin inicial contra o banco de teste.

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using SimuladorFinanciamentoApi.Extensions;
+using SimuladorFinanciamentoApi.Validators;
 
 namespace SimuladorFinanciamentoApi.DTOs.Requests
 {
@@ -21,7 +22,7 @@ namespace SimuladorFinanciamentoApi.DTOs.Requests
         }
 
         [Required(ErrorMessage = "A senha é obrigatória.")]
-        [StringLength(100, MinimumLength = 6, ErrorMessage = "A senha deve ter entre 6 e 100 caracteres.")]
+        [SenhaForte]
         public string Senha { get; set; } = null!;
     }
 }

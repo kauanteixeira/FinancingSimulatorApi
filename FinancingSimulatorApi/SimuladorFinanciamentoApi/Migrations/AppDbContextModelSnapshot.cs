@@ -81,6 +81,13 @@ namespace SimuladorFinanciamentoApi.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Usuario");
+
                     b.Property<string>("SenhaHash")
                         .IsRequired()
                         .HasMaxLength(100)

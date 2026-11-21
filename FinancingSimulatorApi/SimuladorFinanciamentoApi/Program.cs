@@ -47,6 +47,8 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 
+await app.CriarAdminInicialAsync();
+
 app.Run();
 
 public partial class Program { }

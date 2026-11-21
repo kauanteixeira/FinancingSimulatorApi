@@ -10,7 +10,7 @@ namespace SimuladorFinanciamentoApi.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
-    public class AuthController : ControllerBase
+    public class AuthController : ApiControllerBase
     {
         private readonly ILoginService _loginService;
         private readonly ITokenService _tokenService;
@@ -47,7 +47,8 @@ namespace SimuladorFinanciamentoApi.Controllers
             {
                 UsuarioId = User.FindFirstValue(ClaimTypes.NameIdentifier)!,
                 Nome = User.FindFirstValue(ClaimTypes.Name)!,
-                Email = User.FindFirstValue(ClaimTypes.Email)!
+                Email = User.FindFirstValue(ClaimTypes.Email)!,
+                Role = Solicitante().Role
             };
 
             return Ok(ApiResponseDto<MeResponseDto>.Ok(me, "Informações do usuário obtidas com sucesso."));

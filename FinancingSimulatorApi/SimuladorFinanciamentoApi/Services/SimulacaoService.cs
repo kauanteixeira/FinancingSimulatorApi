@@ -58,11 +58,33 @@ namespace SimuladorFinanciamentoApi.Services
                 .ToListAsync();
         }
 
-        public async Task<SimulacaoResponseDto> ObterDetalhesAsync(int simulacaoId, int usuarioId)
+        public async Task<List<SimulacaoAdminResponseDto>> ListarTodasAsync(UsuarioAutenticado solicitante)
+        {
+            if (!solicitante.EhAdmin)
+                throw new AcessoNegadoException();
+
+            return await _context.Simulacoes
+                .AsNoTracking()
+                .OrderByDescending(s => s.DataCriacao)
+                .Select(s => new SimulacaoAdminResponseDto
+                {
+                    Id = s.Id,
+                    UsuarioId = s.UsuarioId,
+                    ValorImovel = s.ValorImovel,
+                    ValorEntrada = s.ValorEntrada,
+                    PrazoMeses = s.PrazoMeses,
+                    TaxaJuros = s.TaxaJuros,
+                    SistemaAmortizacao = s.SistemaAmortizacao,
+                    DataCriacao = s.DataCriacao
+                })
+                .ToListAsync();
+        }
+
+        public async Task<SimulacaoResponseDto> ObterDetalhesAsync(UsuarioAutenticado solicitante, int simulacaoId)
         {
             var simulacao = await _context.Simulacoes
                                 .AsNoTracking()
-                .FirstOrDefaultAsync(s => s.Id == simulacaoId && s.UsuarioId == usuarioId)
+                .FirstOrDefaultAsync(s => s.Id == simulacaoId && (solicitante.EhAdmin || s.UsuarioId == solicitante.Id))
                 ?? throw new RecursoNaoEncontradoException("Simulação não encontrada.");
 
             return _simuladorService.SimularFinanciamento(new SimulacaoRequestDto

@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SimuladorFinanciamentoApi.Configuration;
 using SimuladorFinanciamentoApi.DTOs.Requests;
 using SimuladorFinanciamentoApi.DTOs.Responses;
-using SimuladorFinanciamentoApi.Extensions;
 using SimuladorFinanciamentoApi.Services;
 
 namespace SimuladorFinanciamentoApi.Controllers
@@ -10,7 +10,7 @@ namespace SimuladorFinanciamentoApi.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
-    public class SimulacaoController : ControllerBase
+    public class SimulacaoController : ApiControllerBase
     {
         private readonly ISimuladorService _simuladorService;
         private readonly ISimulacaoService _simulacaoService;
@@ -39,28 +39,34 @@ namespace SimuladorFinanciamentoApi.Controllers
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> SimularESalvar(SimulacaoRequestDto request)
         {
-            if (!User.TryObterUsuarioId(out var usuarioId))
-                return Unauthorized(ApiResponseDto<object>.Fail("Usuário não autenticado."));
-
-            var resultado = await _simulacaoService.SimularESalvarAsync(request, usuarioId);
+            var resultado = await _simulacaoService.SimularESalvarAsync(request, Solicitante().Id);
             return Ok(ApiResponseDto<SimulacaoResponseDto>.Ok(resultado, "Simulação realizada e salva com sucesso."));
         }
 
-        /// <summary>Histórico de simulações do usuário autenticado.</summary>
+        /// <summary>Histórico de simulações do usuário autenticado (sempre só as próprias, inclusive para Admin).</summary>
         [Authorize]
         [HttpGet("historico")]
         [ProducesResponseType(typeof(ApiResponseDto<List<SimulacaoHistoricoResponseDto>>), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public async Task<IActionResult> ListarHistorico()
         {
-            if (!User.TryObterUsuarioId(out var usuarioId))
-                return Unauthorized(ApiResponseDto<object>.Fail("Usuário não autenticado."));
-
-            var historico = await _simulacaoService.ObterHistoricoAsync(usuarioId);
+            var historico = await _simulacaoService.ObterHistoricoAsync(Solicitante().Id);
             return Ok(ApiResponseDto<List<SimulacaoHistoricoResponseDto>>.Ok(historico, "Histórico de simulações obtido com sucesso."));
         }
 
-        /// <summary>Detalhes (parcelas) de uma simulação salva. Só a do próprio usuário; outra devolve 404.</summary>
+        /// <summary>Todas as simulações de todos os usuários, somente leitura. Somente Admin.</summary>
+        [Authorize(Policy = Politicas.SomenteAdmin)]
+        [HttpGet("todas")]
+        [ProducesResponseType(typeof(ApiResponseDto<List<SimulacaoAdminResponseDto>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status403Forbidden)]
+        public async Task<IActionResult> ListarTodas()
+        {
+            var todas = await _simulacaoService.ListarTodasAsync(Solicitante());
+            return Ok(ApiResponseDto<List<SimulacaoAdminResponseDto>>.Ok(todas, "Simulações listadas com sucesso."));
+        }
+
+        /// <summary>Detalhes (parcelas) de uma simulação salva. Usuario só a própria (outra devolve 404); Admin qualquer uma.</summary>
         [Authorize]
         [HttpGet("{id}")]
         [ProducesResponseType(typeof(ApiResponseDto<SimulacaoResponseDto>), StatusCodes.Status200OK)]
@@ -68,10 +74,7 @@ namespace SimuladorFinanciamentoApi.Controllers
         [ProducesResponseType(typeof(ApiResponseDto<object>), StatusCodes.Status404NotFound)]
         public async Task<IActionResult> BuscarSimulacao(int id)
         {
-            if (!User.TryObterUsuarioId(out var usuarioId))
-                return Unauthorized(ApiResponseDto<object>.Fail("Usuário não autenticado."));
-
-            var detalhes = await _simulacaoService.ObterDetalhesAsync(id, usuarioId);
+            var detalhes = await _simulacaoService.ObterDetalhesAsync(Solicitante(), id);
             return Ok(ApiResponseDto<SimulacaoResponseDto>.Ok(detalhes, "Detalhes da simulação obtidos com sucesso."));
         }
     }

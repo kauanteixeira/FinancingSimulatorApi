@@ -20,6 +20,8 @@ public class Fabrica : WebApplicationFactory<Program>
         b.UseSetting("Jwt:Issuer", "teste");
         b.UseSetting("Jwt:Audience", "teste");
         b.UseSetting("ConnectionStrings:DefaultConnection", "Host=x;Database=x");
+        b.UseSetting("Admin:Email", ApiHelpers.AdminEmail);
+        b.UseSetting("Admin:Senha", ApiHelpers.AdminSenha);
         b.ConfigureServices(s =>
         {
             var rm = s.Where(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>)
@@ -33,12 +35,18 @@ public class Fabrica : WebApplicationFactory<Program>
 
 public static class ApiHelpers
 {
+    public const string SenhaForte = "Senha@123";
+    public const string AdminEmail = "admin@teste.com";
+    public const string AdminSenha = "Admin@12345";
+
+    public static Task<string> LoginAdmin(this Fabrica f) => f.Login(AdminEmail, AdminSenha);
+
     public static string EmailUnico(string prefixo = "u") => $"{prefixo}{Guid.NewGuid():N}@teste.com";
 
     public static async Task<JsonElement> LerJson(this HttpResponseMessage r) =>
         JsonDocument.Parse(await r.Content.ReadAsStringAsync()).RootElement.Clone();
 
-    public static async Task<(int id, string email, string token)> Cadastrar(this Fabrica f, string nome = "Pessoa Teste", string? email = null, string senha = "123456")
+    public static async Task<(int id, string email, string token)> Cadastrar(this Fabrica f, string nome = "Pessoa Teste", string? email = null, string senha = SenhaForte)
     {
         email ??= EmailUnico();
         var c = f.CreateClient();

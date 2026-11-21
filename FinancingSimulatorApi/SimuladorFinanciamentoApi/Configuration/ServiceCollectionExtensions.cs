@@ -1,7 +1,10 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
+using SimuladorFinanciamentoApi.Domain;
 using SimuladorFinanciamentoApi.Domain.Calculo;
+using SimuladorFinanciamentoApi.Middleware;
 using SimuladorFinanciamentoApi.Services;
 
 namespace SimuladorFinanciamentoApi.Configuration
@@ -23,6 +26,9 @@ namespace SimuladorFinanciamentoApi.Configuration
 
         public static IServiceCollection AddAutenticacaoJwt(this IServiceCollection services, IConfiguration configuration)
         {
+            var jwt = JwtOptions.Carregar(configuration);
+            services.AddSingleton(jwt);
+
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
@@ -32,15 +38,17 @@ namespace SimuladorFinanciamentoApi.Configuration
                         ValidateAudience = true,
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
+                        ClockSkew = JwtOptions.ToleranciaDeRelogio,
 
-                        ValidIssuer = configuration["Jwt:Issuer"],
-                        ValidAudience = configuration["Jwt:Audience"],
-
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!))
+                        ValidIssuer = jwt.Issuer,
+                        ValidAudience = jwt.Audience,
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key))
                     };
                 });
 
-            services.AddAuthorization();
+            services.AddAuthorizationBuilder()
+                .AddPolicy(Politicas.SomenteAdmin, policy => policy.RequireRole(Perfis.Admin));
+            services.AddSingleton<IAuthorizationMiddlewareResultHandler, RespostaDeAutorizacaoHandler>();
             return services;
         }
     }

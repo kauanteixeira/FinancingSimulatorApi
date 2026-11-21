@@ -114,9 +114,9 @@ public class ErrosEValidacaoTests : IClassFixture<Fabrica>, IClassFixture<Fabric
     {
         var email = EmailUnico("dup");
         var c = _f.CreateClient();
-        var r1 = await c.PostAsJsonAsync("/api/Usuarios", new { nome = "Dup Um", email, senha = "123456" });
+        var r1 = await c.PostAsJsonAsync("/api/Usuarios", new { nome = "Dup Um", email, senha = SenhaForte });
         Assert.Equal(HttpStatusCode.Created, r1.StatusCode);
-        var r2 = await c.PostAsJsonAsync("/api/Usuarios", new { nome = "Dup Dois", email = $"  {email.ToUpperInvariant()} ", senha = "123456" });
+        var r2 = await c.PostAsJsonAsync("/api/Usuarios", new { nome = "Dup Dois", email = $"  {email.ToUpperInvariant()} ", senha = SenhaForte });
         await AssertEnvelopeDeErro(r2, 409, "e-mail");
     }
 
@@ -125,9 +125,9 @@ public class ErrosEValidacaoTests : IClassFixture<Fabrica>, IClassFixture<Fabric
     {
         var email = EmailUnico("Norm");
         var c = _f.CreateClient();
-        var r = await c.PostAsJsonAsync("/api/Usuarios", new { nome = "Norm Teste", email = $" {email.ToUpperInvariant()} ", senha = "123456" });
+        var r = await c.PostAsJsonAsync("/api/Usuarios", new { nome = "Norm Teste", email = $" {email.ToUpperInvariant()} ", senha = SenhaForte });
         Assert.Equal(email.ToLowerInvariant(), (await r.LerJson()).GetProperty("data").GetProperty("email").GetString());
-        var login = await c.PostAsJsonAsync("/api/Auth/login", new { email = email.ToUpperInvariant(), senha = "123456" });
+        var login = await c.PostAsJsonAsync("/api/Auth/login", new { email = email.ToUpperInvariant(), senha = SenhaForte });
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
     }
 
@@ -147,7 +147,7 @@ public class ErrosEValidacaoTests : IClassFixture<Fabrica>, IClassFixture<Fabric
     public async Task NaoEncontrado_DevolveEnvelope404()
     {
         var a = await _f.Cadastrar("Ana 404");
-        await AssertEnvelopeDeErro(await _f.Com(a.token).GetAsync("/api/Usuarios/99999999"), 404, "não encontrado");
+        await AssertEnvelopeDeErro(await _f.Com(await _f.LoginAdmin()).GetAsync("/api/Usuarios/99999999"), 404, "não encontrado");
         await AssertEnvelopeDeErro(await _f.Com(a.token).GetAsync("/api/Simulacao/99999999"), 404, "não encontrada");
     }
 
@@ -170,7 +170,7 @@ public class ErrosEValidacaoTests : IClassFixture<Fabrica>, IClassFixture<Fabric
         var u = await _f.Cadastrar("Login Errado");
         var c = _f.CreateClient();
         var senhaErrada = await c.PostAsJsonAsync("/api/Auth/login", new { email = u.email, senha = "outra-senha" });
-        var emailInexistente = await c.PostAsJsonAsync("/api/Auth/login", new { email = EmailUnico("naoexiste"), senha = "123456" });
+        var emailInexistente = await c.PostAsJsonAsync("/api/Auth/login", new { email = EmailUnico("naoexiste"), senha = SenhaForte });
         await AssertEnvelopeDeErro(senhaErrada, 401);
         await AssertEnvelopeDeErro(emailInexistente, 401);
         Assert.Equal((await senhaErrada.LerJson()).GetProperty("message").GetString(), (await emailInexistente.LerJson()).GetProperty("message").GetString());

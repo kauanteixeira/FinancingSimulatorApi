@@ -34,6 +34,8 @@ namespace SimuladorFinanciamentoApi.Middleware
                 {
                     RegraDeNegocioException => (StatusCodes.Status400BadRequest, ex.Message),
                     RecursoNaoEncontradoException => (StatusCodes.Status404NotFound, ex.Message),
+                    UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Usuário não autenticado."),
+                    AcessoNegadoException => (StatusCodes.Status403Forbidden, ex.Message),
                     ConflitoException => (StatusCodes.Status409Conflict, ex.Message),
                     BadHttpRequestException bad when bad.StatusCode == StatusCodes.Status413PayloadTooLarge
                         => (StatusCodes.Status413PayloadTooLarge, "O corpo da requisição excede o tamanho máximo permitido."),

@@ -18,6 +18,7 @@ namespace SimuladorFinanciamentoApi.Data
             {
                 e.Property(u => u.Nome).HasMaxLength(100).IsRequired();
                 e.Property(u => u.Email).HasMaxLength(254).IsRequired();
+                e.Property(u => u.Role).HasMaxLength(20).IsRequired().HasDefaultValue(Perfis.Usuario);
                 e.Property(u => u.SenhaHash).HasMaxLength(100).IsRequired(); // hash BCrypt tem 60 caracteres
 
                 // Rede de proteção contra cadastro duplicado concorrente. A checagem sem diferenciar

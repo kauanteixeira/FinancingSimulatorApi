@@ -13,5 +13,8 @@ namespace SimuladorFinanciamentoApi.DTOs.Responses
 
         [JsonPropertyName("userEmail")]
         public string Email { get; set; } = null!;
+
+        [JsonPropertyName("role")]
+        public string Role { get; set; } = null!;
     }
 }
