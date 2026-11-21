@@ -8,6 +8,12 @@ namespace SimuladorFinanciamentoApi.Domain.Calculo
         public static decimal Arredondar(decimal valor) =>
             Math.Round(valor, CasasMonetarias, MidpointRounding.AwayFromZero);
 
+        /// <summary>Descarta frações de centavo (para baixo). Usado em limites: nunca prometer mais do que o cálculo exato permite.</summary>
+        public static decimal TruncarCentavos(decimal valor) => Math.Floor(valor * 100m) / 100m;
+
+        /// <summary>Sobe para o próximo centavo inteiro. Usado em valores mínimos necessários.</summary>
+        public static decimal CentavoParaCima(decimal valor) => Math.Ceiling(valor * 100m) / 100m;
+
         /// <summary>
         /// Potência inteira em decimal por multiplicações sucessivas (sem Math.Pow/double).
         /// Com taxa máxima (15% a.m.) e prazo máximo (420) o resultado cabe no decimal.

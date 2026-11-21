@@ -22,6 +22,73 @@ namespace SimuladorFinanciamentoApi.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("SimuladorFinanciamentoApi.Domain.PerfilFinanceiro", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataAtualizacao")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("DespesasFixas")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int?>("ObjetivoPrazoMeses")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("ObjetivoTaxaJuros")
+                        .HasPrecision(9, 4)
+                        .HasColumnType("numeric(9,4)");
+
+                    b.Property<decimal?>("ObjetivoValorEntrada")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal?>("ObjetivoValorImovel")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("ParcelasDividas")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("RendaAdicional")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("RendaBruta")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("RendaLiquida")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<decimal>("ReservaFinanceira")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("TempoRegistroMeses")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TempoServicoMeses")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId")
+                        .IsUnique();
+
+                    b.ToTable("PerfisFinanceiros");
+                });
+
             modelBuilder.Entity("SimuladorFinanciamentoApi.Domain.Simulacao", b =>
                 {
                     b.Property<int>("Id")
@@ -109,6 +176,17 @@ namespace SimuladorFinanciamentoApi.Migrations
                     b.ToTable("Usuarios");
                 });
 
+            modelBuilder.Entity("SimuladorFinanciamentoApi.Domain.PerfilFinanceiro", b =>
+                {
+                    b.HasOne("SimuladorFinanciamentoApi.Domain.Usuario", "Usuario")
+                        .WithOne("PerfilFinanceiro")
+                        .HasForeignKey("SimuladorFinanciamentoApi.Domain.PerfilFinanceiro", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("SimuladorFinanciamentoApi.Domain.Simulacao", b =>
                 {
                     b.HasOne("SimuladorFinanciamentoApi.Domain.Usuario", "Usuario")
@@ -122,6 +200,8 @@ namespace SimuladorFinanciamentoApi.Migrations
 
             modelBuilder.Entity("SimuladorFinanciamentoApi.Domain.Usuario", b =>
                 {
+                    b.Navigation("PerfilFinanceiro");
+
                     b.Navigation("Simulacoes");
                 });
 #pragma warning restore 612, 618

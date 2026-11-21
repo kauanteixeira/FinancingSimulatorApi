@@ -14,7 +14,7 @@ builder.WebHost.ConfigureKestrel(kestrel =>
 
 builder.Services.AddControllers();
 builder.Services.AddRespostaDeValidacaoPadrao();
-builder.Services.AddServicosDaAplicacao();
+builder.Services.AddServicosDaAplicacao(builder.Configuration);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));

@@ -11,5 +11,7 @@ namespace SimuladorFinanciamentoApi.Domain
         public string Role { get; set; } = Perfis.Usuario;
 
         public List<Simulacao> Simulacoes { get; set; } = new();
+
+        public PerfilFinanceiro? PerfilFinanceiro { get; set; }
     }
 }

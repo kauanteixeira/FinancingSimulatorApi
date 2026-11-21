@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using SimuladorFinanciamentoApi.Domain;
 using SimuladorFinanciamentoApi.Domain.Calculo;
+using SimuladorFinanciamentoApi.Domain.Perfil;
 using SimuladorFinanciamentoApi.Middleware;
 using SimuladorFinanciamentoApi.Services;
 
@@ -11,8 +12,14 @@ namespace SimuladorFinanciamentoApi.Configuration
 {
     public static class ServiceCollectionExtensions
     {
-        public static IServiceCollection AddServicosDaAplicacao(this IServiceCollection services)
+        public static IServiceCollection AddServicosDaAplicacao(this IServiceCollection services, IConfiguration configuration)
         {
+            var perfil = configuration.GetSection("PerfilFinanceiro").Get<ConfiguracaoPerfilFinanceiro>() ?? new ConfiguracaoPerfilFinanceiro();
+            perfil.Validar(); // falha na inicialização se a configuração for inconsistente
+            services.AddSingleton(perfil);
+            services.AddSingleton<IAvaliadorPerfil, AvaliadorPerfil>();
+            services.AddScoped<IPerfilFinanceiroService, PerfilFinanceiroService>();
+
             services.AddSingleton<ISistemaAmortizacao, SacCalculator>();
             services.AddSingleton<ISistemaAmortizacao, PriceCalculator>();
 

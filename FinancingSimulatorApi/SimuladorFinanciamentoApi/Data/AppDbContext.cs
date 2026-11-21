@@ -11,6 +11,7 @@ namespace SimuladorFinanciamentoApi.Data
 
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<Simulacao> Simulacoes { get; set; }
+        public DbSet<PerfilFinanceiro> PerfisFinanceiros { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -43,6 +44,22 @@ namespace SimuladorFinanciamentoApi.Data
                     .OnDelete(DeleteBehavior.Cascade);
 
                 e.HasIndex(s => s.UsuarioId);
+            });
+
+            modelBuilder.Entity<PerfilFinanceiro>(e =>
+            {
+                foreach (var propriedade in new[] { nameof(PerfilFinanceiro.RendaBruta), nameof(PerfilFinanceiro.RendaLiquida), nameof(PerfilFinanceiro.RendaAdicional),
+                             nameof(PerfilFinanceiro.DespesasFixas), nameof(PerfilFinanceiro.ParcelasDividas), nameof(PerfilFinanceiro.ReservaFinanceira),
+                             nameof(PerfilFinanceiro.ObjetivoValorImovel), nameof(PerfilFinanceiro.ObjetivoValorEntrada) })
+                    e.Property(propriedade).HasPrecision(18, 2);
+                e.Property(p => p.ObjetivoTaxaJuros).HasPrecision(9, 4);
+
+                // Um perfil por usuário; apagar o usuário apaga o perfil (LGPD: nada de dado pessoal órfão).
+                e.HasIndex(p => p.UsuarioId).IsUnique();
+                e.HasOne(p => p.Usuario)
+                    .WithOne(u => u.PerfilFinanceiro)
+                    .HasForeignKey<PerfilFinanceiro>(p => p.UsuarioId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

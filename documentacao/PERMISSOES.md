@@ -17,6 +17,10 @@ Dois perfis: **Usuario** (padrão) e **Admin**. O perfil fica na coluna `Role` d
 | `PUT /api/Usuarios/{id}` | 401 | só o próprio, sem alterar role | qualquer | `AtualizarUsuario_...`, `Usuario_NaoAlteraOProprioRole` |
 | `DELETE /api/Usuarios/{id}` | 401 | **403** | sim (não remove o último Admin) | `DeletarUsuario_Anonimo401_Usuario403_Admin200_UltimoAdminProtegido` |
 | `GET /api/Simulacao/todas` (somente leitura) | 401 | 403 | sim | `TodasAsSimulacoes_Anonimo401_Usuario403_Admin200` |
+| `POST /api/Simulacao/comparar` | sim | sim | sim | `ComparacaoApiTests` |
+| `POST /api/Perfil/analisar`, `GET`, `PUT`, `DELETE /api/Perfil` | 401 | só o próprio | só o próprio | `PerfilApiTests` (`SemToken_...`, `UsuarioB_NaoVe...`, `Admin_TemSoOProprioPerfil...`) |
+
+O perfil financeiro é dado pessoal sensível: nenhuma rota recebe Id de usuário e o dono é sempre o usuário do token. Nem o Admin tem rota para ler o perfil de outra pessoa.
 
 ## Como é aplicado
 
