@@ -27,7 +27,7 @@ Dois perfis: **Usuario** (padrão) e **Admin**. O perfil fica na coluna `Role` d
 ## Regras adicionais
 
 - Cadastro público cria **sempre** `Usuario`, mesmo que o corpo traga `role` ou `id` (os DTOs de entrada não têm esses campos).
-- Nenhuma rota altera `Role`. O primeiro Admin vem da configuração (`Admin:Email` e `Admin:Senha`, via User Secrets ou variável de ambiente) e só é criado se ainda não existir nenhum Admin. Se o e-mail já pertence a uma conta comum, essa conta é promovida a Admin e a senha dela não muda.
+- Nenhuma rota altera `Role`. O primeiro Admin vem da configuração (`Admin:Email` e `Admin:Senha`, via User Secrets ou variável de ambiente) e só é criado se ainda não existir nenhum Admin. Se já existir uma conta com esse e-mail, nada é feito (a conta não é promovida) e o log pede outro e-mail ou a remoção da conta; isso evita que alguém cadastre antes o e-mail do Admin.
 - O último Admin não pode ser removido (400).
 - Token emitido antes desta refatoração (sem claim de role) é tratado como Usuario, nunca como Admin.
 - Senha: 8 a 72 bytes, com maiúscula, minúscula, número e caractere especial. Vale no cadastro; o login não exige tamanho mínimo, para contas antigas continuarem entrando.
