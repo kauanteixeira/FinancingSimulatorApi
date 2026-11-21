@@ -21,6 +21,7 @@ export function Footer() {
           <Link href="/capacidade" className="hover:text-white">Capacidade de pagamento</Link>
           <Link href="/comparar" className="hover:text-white">Comparar SAC e Price</Link>
           <Link href="/quanto-posso-comprar" className="hover:text-white">Quanto posso comprar</Link>
+          <Link href="/amortizacao-extra" className="hover:text-white">Amortização extra</Link>
           <Link href="/historico" className="hover:text-white">Histórico</Link>
           <Link href="/cadastro" className="hover:text-white">Criar conta</Link>
         </nav>

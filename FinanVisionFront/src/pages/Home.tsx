@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { BarChart3, Calculator, GitCompareArrows, Save, UserCheck } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { useSalvarSimulacao, useSimular } from "@/hooks/useApi";
+import { ApiError } from "@/services/api";
+import { LimiteSimulacoesDialog } from "@/components/LimiteSimulacoesDialog";
 import { useTitle } from "@/hooks/useTitle";
 import { FinanciamentoForm } from "@/components/FinanciamentoForm";
 import { ResultadoSimulacao } from "@/components/ResultadoSimulacao";
@@ -25,6 +27,7 @@ export function Home() {
   const simular = useSimular();
   const salvar = useSalvarSimulacao();
   const [ultima, setUltima] = useState<SimulacaoRequest | null>(null);
+  const [mensagemLimite, setMensagemLimite] = useState<string | null>(null);
 
   const aoSimular = (valores: Parameters<typeof montarSimulacao>[0], referencias?: Parameters<typeof montarSimulacao>[1]) => {
     const dados = montarSimulacao(valores, referencias);
@@ -37,8 +40,14 @@ export function Home() {
   const aoSalvar = () => {
     if (!ultima) return;
     salvar.mutate(ultima, {
-      onSuccess: () => toast.success("Simulação salva", { description: "Ela já está no seu histórico." }),
-      onError: (e) => toast.error("Não foi possível salvar", { description: e.message }),
+      onSuccess: () => {
+        setMensagemLimite(null);
+        toast.success("Simulação salva", { description: "Ela já está no seu histórico." });
+      },
+      // 409: limite de simulações salvas. O diálogo explica e deixa o usuário excluir uma e tentar de novo.
+      onError: (e) => (e instanceof ApiError && e.status === 409
+        ? setMensagemLimite(e.message)
+        : toast.error("Não foi possível salvar", { description: e.message })),
     });
   };
 
@@ -98,8 +107,26 @@ export function Home() {
               )}
             </div>
             <ResultadoSimulacao resultado={simular.data} />
+            <p className="text-sm text-muted-foreground no-print">
+              Quer ver quanto economizaria pagando a mais?{" "}
+              <Link
+                href={`/amortizacao-extra?valorImovel=${ultima.valorImovel}&valorEntrada=${ultima.valorEntrada}&taxaJuros=${ultima.taxaJuros}&prazoFinanciamento=${ultima.prazoFinanciamento}&sistema=${ultima.tipoFinanciamento}`}
+                className="text-primary font-medium hover:underline"
+                data-testid="link-amortizacao-extra"
+              >
+                Simular amortização extra com estes dados
+              </Link>
+            </p>
           </section>
         )}
+
+        <LimiteSimulacoesDialog
+          aberto={mensagemLimite !== null}
+          mensagem={mensagemLimite ?? ""}
+          onFechar={() => setMensagemLimite(null)}
+          onTentarNovamente={aoSalvar}
+          tentando={salvar.isPending}
+        />
 
         {!simular.data && !simular.isPending && (
           <aside className="flex items-start gap-3 text-sm text-muted-foreground no-print">

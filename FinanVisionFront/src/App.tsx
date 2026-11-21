@@ -20,6 +20,7 @@ const Forbidden = lazy(() => import("@/pages/Forbidden"));
 const Comparar = lazy(() => import("@/pages/Comparar").then((m) => ({ default: m.Comparar })));
 const Capacidade = lazy(() => import("@/pages/Capacidade").then((m) => ({ default: m.Capacidade })));
 const QuantoPossoComprar = lazy(() => import("@/pages/QuantoPossoComprar").then((m) => ({ default: m.QuantoPossoComprar })));
+const AmortizacaoExtra = lazy(() => import("@/pages/AmortizacaoExtra").then((m) => ({ default: m.AmortizacaoExtra })));
 const History = lazy(() => import("@/pages/History").then((m) => ({ default: m.History })));
 const SimulationDetail = lazy(() => import("@/pages/SimulationDetail").then((m) => ({ default: m.SimulationDetail })));
 
@@ -45,6 +46,7 @@ function Router() {
             <Route path="/comparar" component={Comparar} />
             <Route path="/capacidade" component={Capacidade} />
             <Route path="/quanto-posso-comprar" component={QuantoPossoComprar} />
+            <Route path="/amortizacao-extra" component={AmortizacaoExtra} />
             <Route path="/historico" component={History} />
             <Route path="/simulacao/:id">{(params) => <SimulationDetail id={params.id} />}</Route>
             <Route path="/login" component={Login} />

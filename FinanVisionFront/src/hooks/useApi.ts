@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "@/services/api";
 import type {
+  AmortizacaoExtraRequest,
+  AmortizacaoExtraResponse,
   AnalisePerfil,
+  ComparacaoSalvasResponse,
   ComparacaoRequest,
   ComparacaoResponse,
   PerfilRequest,
@@ -86,3 +89,22 @@ export const useExcluirPerfil = () => {
     onSuccess: () => qc.setQueryData(["perfil"], null),
   });
 };
+
+export const useAmortizacaoExtra = () =>
+  useMutation({
+    mutationFn: async (dados: AmortizacaoExtraRequest) =>
+      (await api.post<AmortizacaoExtraResponse>("/api/Simulacao/amortizacao-extra", dados)).data,
+  });
+
+export const useExcluirSimulacao = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) => api.delete(`/api/Simulacao/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["historico"] }),
+  });
+};
+
+export const useCompararSalvas = () =>
+  useMutation({
+    mutationFn: async (ids: number[]) => (await api.post<ComparacaoSalvasResponse>("/api/Simulacao/comparar-salvas", { ids })).data,
+  });

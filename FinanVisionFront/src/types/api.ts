@@ -214,3 +214,70 @@ export interface UsuarioLogado {
   userEmail: string;
   role: "Admin" | "Usuario";
 }
+
+// ---- Amortização extra
+
+export interface AporteRequest {
+  tipo: "Mensal" | "Unica";
+  valor: number;
+  mesInicial: number;
+  efeito: "ReduzirPrazo" | "ReduzirParcela";
+}
+
+export interface AmortizacaoExtraRequest extends Omit<SimulacaoRequest, "custos"> {
+  amortizacaoExtra: AporteRequest;
+}
+
+export interface ParcelaComAporte {
+  numero: number;
+  /** Parcela regular, sem o aporte. */
+  valor: number;
+  juros: number;
+  amortizacao: number;
+  amortizacaoExtra: number;
+  saldoDevedor: number;
+  /** Saldo no fim do mês, depois da parcela e do aporte. */
+  saldoAposPagamento: number;
+}
+
+export interface CronogramaComAportes {
+  parcelas: ParcelaComAporte[];
+  totalPago: number;
+  totalJuros: number;
+  totalAportes: number;
+  prazo: number;
+  novaParcelaInicial: number | null;
+}
+
+export interface AmortizacaoExtraResponse {
+  original: SimulacaoResponse;
+  comAportes: CronogramaComAportes;
+  jurosEconomizados: number;
+  mesesEconomizados: number;
+  novoPrazo: number;
+  totalPagoOriginal: number;
+  totalPagoComAportes: number;
+  novaParcelaInicial: number | null;
+}
+
+// ---- Comparação de simulações salvas
+
+export interface ItemComparacaoSalva {
+  id: number;
+  dataCriacao: string;
+  sistema: string;
+  valorImovel: number;
+  valorEntrada: number;
+  taxaJuros: number;
+  prazoMeses: number;
+  primeiraParcela: number;
+  totalPago: number;
+  totalJuros: number;
+  cetAnual: number | null;
+  menorTotalPago: boolean;
+  menorPrimeiraParcela: boolean;
+}
+
+export interface ComparacaoSalvasResponse {
+  simulacoes: ItemComparacaoSalva[];
+}
