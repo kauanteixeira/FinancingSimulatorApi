@@ -23,17 +23,24 @@ builder.Services.AddSwaggerComJwt();
 builder.Services.AddAutenticacaoJwt(builder.Configuration);
 builder.Services.AddCorsPorConfiguracao(builder.Configuration, builder.Environment);
 builder.Services.AddRateLimitingPorIp(builder.Configuration);
+builder.Services.AddCabecalhosDeProxy();
 
 var app = builder.Build();
 
-// Primeiro: captura qualquer exceção dos middlewares seguintes e devolve o envelope.
+// Antes de tudo: troca o IP e o esquema da conexão pelos que o Nginx informou,
+// para que o rate limit por IP e o HTTPS enxerguem o visitante, e não o proxy.
+app.UseForwardedHeaders();
+// Em seguida: captura qualquer exceção dos middlewares seguintes e devolve o envelope.
 app.UseMiddleware<TratamentoExcecoesMiddleware>();
 app.UseCabecalhosDeSeguranca();
 
 if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
-    app.UseHttpsRedirection();
+    // Em produção o Nginx já redireciona HTTP para HTTPS e a API não tem porta publicada.
+    // Redirecionar aqui faria o healthcheck interno do Docker (HTTP direto, sem X-Forwarded-Proto) receber 307.
+    if (builder.Configuration.GetValue<bool>("Seguranca:RedirecionarParaHttps"))
+        app.UseHttpsRedirection();
 }
 
 app.UseLimiteDeCorpo(tamanhoMaximoCorpo);

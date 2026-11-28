@@ -23,6 +23,7 @@ public class FabricaHttps : Fabrica
     {
         base.ConfigureWebHost(b);
         b.UseSetting("https_port", "443");
+        b.UseSetting("Seguranca:RedirecionarParaHttps", "true");
     }
 }
 
@@ -62,6 +63,26 @@ public class SegurancaTests
         for (int i = 1; i <= 100; i++)
             Assert.Equal(HttpStatusCode.Unauthorized, (await c.GetAsync("/api/Auth/me")).StatusCode);
         await AssertEnvelopeDeErro(await c.GetAsync("/api/Auth/me"), 429);
+    }
+
+    [Fact]
+    public async Task RateLimit_AtrasDoProxy_IpsDiferentesNaoDividemACota()
+    {
+        using var f = new FabricaRateLimit();
+        var c = f.CreateClient();
+        async Task<HttpStatusCode> Login(string ip)
+        {
+            var req = new HttpRequestMessage(HttpMethod.Post, "/api/Auth/login") { Content = JsonContent.Create(new { email = "x@x.com", senha = "errada1" }) };
+            req.Headers.Add("X-Forwarded-For", ip);
+            return (await c.SendAsync(req)).StatusCode;
+        }
+
+        for (int i = 1; i <= 5; i++)
+            Assert.Equal(HttpStatusCode.Unauthorized, await Login("203.0.113.1"));
+        Assert.Equal(HttpStatusCode.TooManyRequests, await Login("203.0.113.1"));
+        Assert.Equal(HttpStatusCode.Unauthorized, await Login("203.0.113.2"));
+        // Vale a última entrada (a do Nginx): prefixar outro IP não escapa da cota.
+        Assert.Equal(HttpStatusCode.TooManyRequests, await Login("198.51.100.9, 203.0.113.1"));
     }
 
     // ---- Corpo da requisição
@@ -134,6 +155,24 @@ public class SegurancaTests
         var https = f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("https://api.exemplo.com") });
         var r = await https.GetAsync("/api/Auth/me");
         Assert.True(r.Headers.Contains("Strict-Transport-Security"));
+    }
+
+    [Fact]
+    public async Task Https_PorPadrao_HttpDiretoSemForwardedProto_NaoRedireciona()
+    {
+        using var f = new Fabrica();
+        var http = f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("http://api:8080") });
+        Assert.Equal(HttpStatusCode.Unauthorized, (await http.GetAsync("/api/Auth/me")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Https_AtrasDoProxy_ForwardedProtoHttps_EnviaHsts()
+    {
+        using var f = new Fabrica();
+        var http = f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("http://api.exemplo.com") });
+        var req = new HttpRequestMessage(HttpMethod.Get, "/api/Auth/me");
+        req.Headers.Add("X-Forwarded-Proto", "https");
+        Assert.True((await http.SendAsync(req)).Headers.Contains("Strict-Transport-Security"));
     }
 
     [Fact]

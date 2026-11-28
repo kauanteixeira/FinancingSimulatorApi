@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using SimuladorFinanciamentoApi.DTOs.Responses;
 
@@ -23,6 +24,21 @@ namespace SimuladorFinanciamentoApi.Configuration
 
         public static long TamanhoMaximoCorpo(IConfiguration config) =>
             config.GetValue<long?>("Seguranca:TamanhoMaximoCorpoBytes") ?? TamanhoMaximoCorpoPadraoBytes;
+
+        /// <summary>
+        /// Aceita X-Forwarded-For e X-Forwarded-Proto de qualquer origem (listas de proxies conhecidos vazias).
+        /// Só é seguro porque a API é alcançável apenas pelo Nginx, na rede interna do Docker, sem porta publicada:
+        /// se ela for exposta diretamente, qualquer cliente poderia falsificar o próprio IP.
+        /// Com ForwardLimit = 1 (padrão) vale só a última entrada do X-Forwarded-For, que é a que o Nginx acrescenta;
+        /// o que o visitante mandar no próprio cabeçalho fica à esquerda e é ignorado.
+        /// </summary>
+        public static IServiceCollection AddCabecalhosDeProxy(this IServiceCollection services) =>
+            services.Configure<ForwardedHeadersOptions>(options =>
+            {
+                options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+                options.KnownIPNetworks.Clear();
+                options.KnownProxies.Clear();
+            });
 
         public static IServiceCollection AddRateLimitingPorIp(this IServiceCollection services, IConfiguration config)
         {
