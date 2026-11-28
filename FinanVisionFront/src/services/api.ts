@@ -1,4 +1,5 @@
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5024";
+// "??" e não "||": VITE_API_BASE_URL="" (produção atrás do Nginx) gera URLs relativas, na mesma origem.
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5024";
 
 export interface ApiResponse<T> {
   success: boolean;
