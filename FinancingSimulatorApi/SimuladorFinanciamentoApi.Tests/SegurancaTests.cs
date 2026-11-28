@@ -85,6 +85,20 @@ public class SegurancaTests
         Assert.Equal(HttpStatusCode.TooManyRequests, await Login("198.51.100.9, 203.0.113.1"));
     }
 
+    // ---- Saúde
+    [Fact]
+    public async Task Health_EmHttpDireto_Responde200_ForaDoRateLimit()
+    {
+        using var f = new FabricaRateLimit();
+        var http = f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = new Uri("http://api:8080") });
+        for (int i = 1; i <= 101; i++)
+            Assert.Equal(HttpStatusCode.OK, (await http.GetAsync("/api/health")).StatusCode);
+
+        var r = await http.GetAsync("/api/health");
+        Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+        Assert.Equal("{\"status\":\"ok\"}", await r.Content.ReadAsStringAsync());
+    }
+
     // ---- Corpo da requisição
     [Fact]
     public async Task CorpoGrande_Retorna413NoEnvelope()

@@ -58,6 +58,9 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 
+// Healthcheck do Docker e do Nginx: não consulta o banco, não expõe dados e fica fora do rate limit.
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous().DisableRateLimiting();
+
 await app.AplicarMigrationsAsync();
 await app.CriarAdminInicialAsync();
 
