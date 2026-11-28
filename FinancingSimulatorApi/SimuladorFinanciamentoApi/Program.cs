@@ -58,6 +58,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapControllers();
 
+await app.AplicarMigrationsAsync();
 await app.CriarAdminInicialAsync();
 
 app.Run();

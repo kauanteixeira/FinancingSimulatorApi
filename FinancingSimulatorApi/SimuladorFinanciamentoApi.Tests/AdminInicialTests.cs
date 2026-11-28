@@ -57,3 +57,22 @@ public class AdminInicialTests
         Assert.Equal(Perfis.Usuario, u.Role);
     }
 }
+
+public class FabricaComMigrations : Fabrica
+{
+    protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder b)
+    {
+        base.ConfigureWebHost(b);
+        b.UseSetting("Banco:AplicarMigrationsNaInicializacao", "true");
+    }
+}
+
+public class MigracoesNaInicializacaoTests
+{
+    [Fact]
+    public async Task ComFlagLigada_EmBancoInMemory_IgnoraMigrations_ESobeComAdmin()
+    {
+        using var f = new FabricaComMigrations();
+        Assert.False(string.IsNullOrEmpty(await f.LoginAdmin()));
+    }
+}
