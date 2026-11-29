@@ -1,0 +1,55 @@
+name: finanvision
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB no .env}
+      POSTGRES_USER: ${POSTGRES_USER:?defina POSTGRES_USER no .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./FinancingSimulatorApi/SimuladorFinanciamentoApi
+    restart: unless-stopped
+    mem_limit: 640m
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      Jwt__Key: ${Jwt__Key:?defina Jwt__Key no .env}
+      Jwt__Issuer: ${Jwt__Issuer:?defina Jwt__Issuer no .env}
+      Jwt__Audience: ${Jwt__Audience:?defina Jwt__Audience no .env}
+      Admin__Nome: ${Admin__Nome:?defina Admin__Nome no .env}
+      Admin__Email: ${Admin__Email:?defina Admin__Email no .env}
+      Admin__Senha: ${Admin__Senha:?defina Admin__Senha no .env}
+      Cors__Origins__0: ${Cors__Origins__0:?defina Cors__Origins__0 no .env}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+  web:
+    build: ./FinanVisionFront
+    restart: unless-stopped
+    mem_limit: 64m
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-80}:80"
+
+volumes:
+  pgdata:
