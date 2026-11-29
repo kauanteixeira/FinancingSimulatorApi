@@ -1,10 +1,6 @@
 import { createRoot } from "react-dom/client";
+import "@fontsource-variable/inter";
 import App from "./App";
 import "./index.css";
-import { AuthProvider } from "@/context/AuthContext";
 
-createRoot(document.getElementById("root")!).render(
-  <AuthProvider>
-    <App />
-  </AuthProvider>
-);
+createRoot(document.getElementById("root")!).render(<App />);
