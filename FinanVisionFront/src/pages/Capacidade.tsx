@@ -142,7 +142,18 @@ function Conteudo() {
             </ol>
 
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(aoAnalisar)} className="space-y-6" noValidate>
+              <form
+                onSubmit={form.handleSubmit(aoAnalisar)}
+                // Enter num campo das etapas anteriores avança de etapa; só a última envia.
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && passo < ultimo && e.target instanceof HTMLInputElement) {
+                    e.preventDefault();
+                    void proximo();
+                  }
+                }}
+                className="space-y-6"
+                noValidate
+              >
                 {passo === 0 && (
                   <div className="grid gap-5 md:grid-cols-2">
                     <FormField control={form.control} name="rendaBruta" render={({ field }) => (
@@ -205,10 +216,11 @@ function Conteudo() {
                   <Button type="button" variant="outline" onClick={() => setPasso((p) => Math.max(0, p - 1))} disabled={passo === 0}>
                     <ArrowLeft className="h-4 w-4" /> Voltar
                   </Button>
+                  {/* Keys distintas: sem elas o React reaproveita o <button> e só troca o type durante o clique em "Próximo", que acabava enviando o formulário. */}
                   {passo < ultimo ? (
-                    <Button type="button" onClick={proximo} data-testid="btn-proximo">Próximo <ArrowRight className="h-4 w-4" /></Button>
+                    <Button key="proximo" type="button" onClick={proximo} data-testid="btn-proximo">Próximo <ArrowRight className="h-4 w-4" /></Button>
                   ) : (
-                    <Button type="submit" disabled={analisar.isPending} data-testid="btn-analisar">
+                    <Button key="analisar" type="submit" disabled={analisar.isPending} data-testid="btn-analisar">
                       {analisar.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
                       {analisar.isPending ? "Analisando..." : "Analisar minha capacidade"}
                     </Button>
